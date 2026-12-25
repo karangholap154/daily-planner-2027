@@ -8,6 +8,7 @@ import {
   Metric,
   PageHeader,
   Panel,
+  ProgressBar,
   Row,
   ScoreRing,
   Tag,
@@ -20,6 +21,10 @@ import {
   resolveProfileDefaults,
 } from "@/lib/dal/auth";
 import { getPlanningBundle } from "@/lib/dal/calendar";
+import { getGoalsWithRelations } from "@/lib/dal/goals";
+import { getHabitsWithLogs } from "@/lib/dal/habits";
+import { calculateGoalProgress } from "@/lib/goals/progress";
+import { isHabitScheduledOnDate } from "@/lib/habits/stats";
 import { buildDayLineItems } from "@/lib/planning/calendar";
 import {
   addDaysIso,
@@ -54,10 +59,18 @@ function DashboardSkeleton() {
 
 async function DashboardContent() {
   await io();
-  const [{ email, profile, profileLoadError }, bundle] = await Promise.all([
+  const [
+    { email, profile, profileLoadError },
+    bundle,
+    habitsData,
+    goalsData,
+  ] = await Promise.all([
     getAuthenticatedContext(),
     getPlanningBundle(),
+    getHabitsWithLogs(),
+    getGoalsWithRelations(),
   ]);
+
   const prefs = resolveProfileDefaults(profile, email);
   const now = new Date();
   const todayLabel = formatHeaderDate(now, prefs.timezone);
@@ -84,7 +97,25 @@ async function DashboardContent() {
     .filter((ev) => ev.end_date >= todayIso && ev.start_date <= nextWeekIso)
     .slice(0, 5);
 
-  const loadWarning = profileLoadError ?? bundle.loadError;
+  const activeHabitsToday = habitsData.habits.filter(
+    (h) => !h.is_archived && isHabitScheduledOnDate(h, todayIso),
+  );
+  const habitsDoneToday = activeHabitsToday.filter((h) =>
+    h.logs.some((l) => l.log_date === todayIso && l.status === "completed"),
+  ).length;
+  const habitsSkippedToday = activeHabitsToday.filter((h) =>
+    h.logs.some((l) => l.log_date === todayIso && l.status === "skipped"),
+  ).length;
+
+  const activeGoals = goalsData.goals
+    .filter((g) => g.status === "in_progress" || g.status === "not_started")
+    .slice(0, 3);
+
+  const loadWarning =
+    profileLoadError ??
+    bundle.loadError ??
+    habitsData.loadError ??
+    goalsData.loadError;
 
   return (
     <>
@@ -130,6 +161,118 @@ async function DashboardContent() {
       </div>
 
       <div className="grid grid-cols-1 gap-[12px] min-[640px]:grid-cols-[repeat(auto-fit,minmax(290px,1fr))] min-[900px]:gap-[18px]">
+        <Panel
+          title="Habits today"
+          meta={`${habitsDoneToday}/${activeHabitsToday.length} done`}
+          action={
+            <Link
+              href="/habits"
+              className="text-[13px] font-semibold text-primary hover:underline"
+            >
+              Open
+            </Link>
+          }
+        >
+          {activeHabitsToday.length === 0 ? (
+            <EmptyState
+              message="No habits scheduled for today yet."
+              action={
+                <Link
+                  href="/habits"
+                  className={buttonVariants({ variant: "secondary" })}
+                >
+                  Open habits
+                </Link>
+              }
+            />
+          ) : (
+            <div className="flex flex-col gap-3">
+              <ProgressBar
+                label="Today’s progress"
+                valueLabel={
+                  habitsSkippedToday > 0
+                    ? `${habitsDoneToday} done · ${habitsSkippedToday} skipped`
+                    : `${habitsDoneToday} of ${activeHabitsToday.length}`
+                }
+                percent={
+                  Math.max(activeHabitsToday.length - habitsSkippedToday, 1) > 0
+                    ? (habitsDoneToday /
+                        Math.max(
+                          activeHabitsToday.length - habitsSkippedToday,
+                          1,
+                        )) *
+                      100
+                    : 0
+                }
+                color="success"
+              />
+              <div className="flex flex-col">
+                {activeHabitsToday.slice(0, 4).map((habit, idx) => {
+                  const log = habit.logs.find((l) => l.log_date === todayIso);
+                  return (
+                    <Row
+                      key={habit.id}
+                      first={idx === 0}
+                      title={habit.name}
+                      trailing={
+                        log?.status === "completed" ? (
+                          <Tag variant="ok">Done</Tag>
+                        ) : log?.status === "skipped" ? (
+                          <Tag>Skipped</Tag>
+                        ) : (
+                          <Tag>Pending</Tag>
+                        )
+                      }
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </Panel>
+
+        <Panel
+          title="Active goals"
+          meta={`${activeGoals.length} shown`}
+          action={
+            <Link
+              href="/goals"
+              className="text-[13px] font-semibold text-primary hover:underline"
+            >
+              Open
+            </Link>
+          }
+        >
+          {activeGoals.length === 0 ? (
+            <EmptyState
+              message="No active goals yet. Add a goal and track progress via milestones or manual updates."
+              action={
+                <Link
+                  href="/goals"
+                  className={buttonVariants({ variant: "secondary" })}
+                >
+                  Open goals
+                </Link>
+              }
+            />
+          ) : (
+            <div className="flex flex-col gap-3">
+              {activeGoals.map((goal) => {
+                const p = calculateGoalProgress(goal);
+                return (
+                  <ProgressBar
+                    key={goal.id}
+                    label={goal.title}
+                    valueLabel={`${p.percent}%`}
+                    percent={p.percent}
+                    color="primary"
+                  />
+                );
+              })}
+            </div>
+          )}
+        </Panel>
+
         <Panel
           title="Upcoming events"
           meta="Next 7 days"
@@ -191,20 +334,6 @@ async function DashboardContent() {
           >
             Open finance
           </Link>
-        </Panel>
-
-        <Panel title="Habits & goals" meta="Phase 3">
-          <EmptyState
-            message="Track daily or weekday habits with skipped-day support, plus goals and explicit milestones."
-            action={
-              <Link
-                href="/habits"
-                className={buttonVariants({ variant: "secondary" })}
-              >
-                Open habits
-              </Link>
-            }
-          />
         </Panel>
       </div>
     </>

@@ -1,21 +1,40 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/shell/module-placeholder";
+import { GoalsWorkspace } from "@/components/goals/goals-workspace";
+import { getGoalsWithRelations } from "@/lib/dal/goals";
 
-export const metadata: Metadata = { title: "Goals" };
+export const metadata: Metadata = {
+  title: "Goals",
+};
+
+function GoalsSkeleton() {
+  return (
+    <div className="flex flex-col gap-[18px]" aria-busy="true">
+      <div className="h-[112px] rounded-[24px] bg-hero/85" />
+      <div className="h-[320px] rounded-[20px] bg-card" />
+    </div>
+  );
+}
+
+async function GoalsContent() {
+  await io();
+  const data = await getGoalsWithRelations();
+
+  return (
+    <GoalsWorkspace
+      goals={data.goals}
+      tasks={data.tasks}
+      habits={data.habits}
+      loadError={data.loadError}
+    />
+  );
+}
 
 export default function GoalsPage() {
   return (
-    <ModulePlaceholder
-      title="Goals"
-      subtitle="Meaningful outcomes with milestones and explicit links to tasks, habits, and learning."
-      phase="Phase 3"
-      emptyMessage="Goals and milestones land in Phase 3."
-      plannedItems={[
-        "Career, FI, health, learning, personal, and custom categories",
-        "Milestones with optional target dates",
-        "Explicit goal links (no hidden automatic updates)",
-        "Preserve completed and abandoned goals in history",
-      ]}
-    />
+    <Suspense fallback={<GoalsSkeleton />}>
+      <GoalsContent />
+    </Suspense>
   );
 }
