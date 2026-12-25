@@ -13,11 +13,22 @@ import {
   Tag,
   buttonVariants,
 } from "@/components/daymark";
+import { TodayTasksPanel } from "@/components/dashboard/today-tasks-panel";
 import { HeaderUtilities } from "@/components/shell/header-utilities";
 import {
   getAuthenticatedContext,
   resolveProfileDefaults,
 } from "@/lib/dal/auth";
+import { getPlanningBundle } from "@/lib/dal/calendar";
+import { buildDayLineItems } from "@/lib/planning/calendar";
+import {
+  addDaysIso,
+  formatShortIsoDate,
+  formatShortTime,
+  getTodayIsoInTimezone,
+  isTaskOverdue,
+  taskOverlapsDate,
+} from "@/lib/planning/rules";
 import { formatHeaderDate, formatMoney } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -43,9 +54,37 @@ function DashboardSkeleton() {
 
 async function DashboardContent() {
   await io();
-  const { email, profile, profileLoadError } = await getAuthenticatedContext();
+  const [{ email, profile, profileLoadError }, bundle] = await Promise.all([
+    getAuthenticatedContext(),
+    getPlanningBundle(),
+  ]);
   const prefs = resolveProfileDefaults(profile, email);
-  const todayLabel = formatHeaderDate(new Date(), prefs.timezone);
+  const now = new Date();
+  const todayLabel = formatHeaderDate(now, prefs.timezone);
+  const todayIso = getTodayIsoInTimezone(now, prefs.timezone);
+  const nextWeekIso = addDaysIso(todayIso, 7);
+
+  const dayLineItems = buildDayLineItems(
+    bundle.timeBlocks,
+    bundle.events,
+    todayIso,
+  );
+
+  const overdueTasks = bundle.tasks.filter((task) =>
+    isTaskOverdue(task.due_date, task.status, todayIso),
+  );
+  const todayTasks = bundle.tasks.filter(
+    (task) =>
+      task.status !== "cancelled" &&
+      !isTaskOverdue(task.due_date, task.status, todayIso) &&
+      taskOverlapsDate(task.start_date, task.due_date, todayIso),
+  );
+
+  const upcomingEvents = bundle.events
+    .filter((ev) => ev.end_date >= todayIso && ev.start_date <= nextWeekIso)
+    .slice(0, 5);
+
+  const loadWarning = profileLoadError ?? bundle.loadError;
 
   return (
     <>
@@ -56,32 +95,24 @@ async function DashboardContent() {
         }`}
         utilities={<HeaderUtilities />}
       >
-        <DayLine items={[]} timezone={prefs.timezone} />
+        <DayLine items={dayLineItems} timezone={prefs.timezone} />
       </PageHeader>
 
-      {profileLoadError && (
+      {loadWarning && (
         <div
           role="alert"
           className="rounded-[16px] border border-destructive bg-card px-[22px] py-3.5 text-[13.5px] leading-[1.45] text-destructive"
         >
-          {profileLoadError}
+          {loadWarning}
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-[12px] min-[900px]:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] min-[900px]:gap-[18px]">
-        <Panel title="Today’s tasks" meta="0 pending · 0 overdue">
-          <EmptyState
-            message="No tasks scheduled for today yet. Task management and multi-day deadlines arrive in Phase 2."
-            action={
-              <Link
-                href="/tasks"
-                className={buttonVariants({ variant: "secondary" })}
-              >
-                Open tasks
-              </Link>
-            }
-          />
-        </Panel>
+        <TodayTasksPanel
+          overdueTasks={overdueTasks}
+          todayTasks={todayTasks}
+          todayIso={todayIso}
+        />
 
         <Panel title="Weekly score" meta="No data yet">
           <ScoreRing
@@ -93,12 +124,61 @@ async function DashboardContent() {
               { label: "Learning", weightLabel: "10%", valueLabel: "—" },
               { label: "Health", weightLabel: "5%", valueLabel: "—" },
             ]}
-            note="The weekly score appears once eligible activity is recorded. Empty weeks are never scored as zero."
+            note="The weekly score appears in Phase 10 once eligible activity is recorded."
           />
         </Panel>
       </div>
 
       <div className="grid grid-cols-1 gap-[12px] min-[640px]:grid-cols-[repeat(auto-fit,minmax(290px,1fr))] min-[900px]:gap-[18px]">
+        <Panel
+          title="Upcoming events"
+          meta="Next 7 days"
+          action={
+            <Link
+              href="/calendar"
+              className="text-[13px] font-semibold text-primary hover:underline"
+            >
+              Calendar
+            </Link>
+          }
+        >
+          {upcomingEvents.length === 0 ? (
+            <EmptyState
+              message="No events scheduled over the next 7 days."
+              action={
+                <Link
+                  href="/calendar"
+                  className={buttonVariants({ variant: "secondary" })}
+                >
+                  Open calendar
+                </Link>
+              }
+            />
+          ) : (
+            <div className="flex flex-col">
+              {upcomingEvents.map((ev, idx) => (
+                <Row
+                  key={ev.id}
+                  first={idx === 0}
+                  title={ev.title}
+                  note={
+                    ev.is_all_day
+                      ? `${formatShortIsoDate(ev.start_date)} · All day`
+                      : `${formatShortIsoDate(ev.start_date)} · ${formatShortTime(
+                          ev.start_time,
+                        )}–${formatShortTime(ev.end_time)}`
+                  }
+                  trailing={
+                    ev.start_date === todayIso ? (
+                      <Tag variant="ok">Today</Tag>
+                    ) : undefined
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </Panel>
+
         <Panel title="Finance" meta={`Currency: ${prefs.currency}`}>
           <Metric
             value={formatMoney(0, prefs.currency)}
@@ -125,35 +205,6 @@ async function DashboardContent() {
               </Link>
             }
           />
-        </Panel>
-
-        <Panel title="Foundation status" meta="Phase 1">
-          <div className="flex flex-col">
-            <Row
-              first
-              title="Authentication & session"
-              note={email}
-              trailing={<Tag variant="ok">Active</Tag>}
-            />
-            <Row
-              title="Profile & preferences"
-              note={`${prefs.currency} · ${
-                prefs.weekStart === "monday" ? "Monday" : "Sunday"
-              } start`}
-              trailing={
-                profile ? (
-                  <Tag variant="ok">Connected</Tag>
-                ) : (
-                  <Tag variant="overdue">Setup needed</Tag>
-                )
-              }
-            />
-            <Row
-              title="Private journal isolation"
-              note="Journal text never renders outside Journal."
-              trailing={<Tag>Enforced</Tag>}
-            />
-          </div>
         </Panel>
       </div>
     </>

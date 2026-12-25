@@ -1,21 +1,54 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/shell/module-placeholder";
+import { CalendarWorkspace } from "@/components/calendar/calendar-workspace";
+import {
+  getAuthenticatedContext,
+  resolveProfileDefaults,
+} from "@/lib/dal/auth";
+import { getPlanningBundle } from "@/lib/dal/calendar";
+import { getTodayIsoInTimezone } from "@/lib/planning/rules";
 
-export const metadata: Metadata = { title: "Calendar" };
+export const metadata: Metadata = {
+  title: "Calendar",
+};
+
+function CalendarSkeleton() {
+  return (
+    <div className="flex flex-col gap-[18px]" aria-busy="true">
+      <div className="h-[112px] rounded-[24px] bg-hero/85" />
+      <div className="h-[440px] rounded-[20px] bg-card" />
+      <div className="h-[220px] rounded-[20px] bg-card" />
+    </div>
+  );
+}
+
+async function CalendarContent() {
+  await io();
+  const [{ email, profile }, bundle] = await Promise.all([
+    getAuthenticatedContext(),
+    getPlanningBundle(),
+  ]);
+  const prefs = resolveProfileDefaults(profile, email);
+  const todayIso = getTodayIsoInTimezone(new Date(), prefs.timezone);
+
+  return (
+    <CalendarWorkspace
+      events={bundle.events}
+      timeBlocks={bundle.timeBlocks}
+      tasks={bundle.tasks}
+      todayIso={todayIso}
+      timezone={prefs.timezone}
+      weekStart={prefs.weekStart}
+      loadError={bundle.loadError}
+    />
+  );
+}
 
 export default function CalendarPage() {
   return (
-    <ModulePlaceholder
-      title="Calendar"
-      subtitle="Day, week, and month views for tasks, events, and time blocks."
-      phase="Phase 2"
-      emptyMessage="Your internal planner calendar arrives in Phase 2. No external calendar sync is included in the initial release."
-      plannedItems={[
-        "Day, week, and month calendar views",
-        "Events and all-day items",
-        "Time blocks shown on the Dashboard day line",
-        "Linked tasks, multi-day spans, and completed styling",
-      ]}
-    />
+    <Suspense fallback={<CalendarSkeleton />}>
+      <CalendarContent />
+    </Suspense>
   );
 }

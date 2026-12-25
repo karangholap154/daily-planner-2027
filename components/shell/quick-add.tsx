@@ -18,14 +18,14 @@ const QUICK_ADD_DESTINATIONS: Array<{
     description: "Capture a task or deadline",
     href: "/tasks",
     icon: "check-square",
-    phase: "Phase 2",
+    phase: "Open",
   },
   {
     label: "Add event or time block",
     description: "Place a block on today’s schedule",
     href: "/calendar",
     icon: "calendar-days",
-    phase: "Phase 2",
+    phase: "Open",
   },
   {
     label: "Log habit",
