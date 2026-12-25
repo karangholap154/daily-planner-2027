@@ -1,21 +1,54 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/shell/module-placeholder";
+import { TasksWorkspace } from "@/components/tasks/tasks-workspace";
+import {
+  getAuthenticatedContext,
+  resolveProfileDefaults,
+} from "@/lib/dal/auth";
+import { getTasksWithRelations } from "@/lib/dal/tasks";
+import { getTodayIsoInTimezone } from "@/lib/planning/rules";
 
-export const metadata: Metadata = { title: "Tasks" };
+export const metadata: Metadata = {
+  title: "Tasks",
+};
+
+function TasksSkeleton() {
+  return (
+    <div className="flex flex-col gap-[18px]" aria-busy="true">
+      <div className="h-[112px] rounded-[24px] bg-hero/85" />
+      <div className="flex gap-2">
+        <div className="h-10 w-24 rounded-[12px] bg-card" />
+        <div className="h-10 w-24 rounded-[12px] bg-card" />
+        <div className="h-10 w-24 rounded-[12px] bg-card" />
+      </div>
+      <div className="h-[320px] rounded-[20px] bg-card" />
+    </div>
+  );
+}
+
+async function TasksContent() {
+  await io();
+  const [{ email, profile }, { tasks, loadError }] = await Promise.all([
+    getAuthenticatedContext(),
+    getTasksWithRelations(),
+  ]);
+  const prefs = resolveProfileDefaults(profile, email);
+  const todayIso = getTodayIsoInTimezone(new Date(), prefs.timezone);
+
+  return (
+    <TasksWorkspace
+      initialTasks={tasks}
+      todayIso={todayIso}
+      loadError={loadError}
+    />
+  );
+}
 
 export default function TasksPage() {
   return (
-    <ModulePlaceholder
-      title="Tasks"
-      subtitle="Capture tasks when needed, manage subtasks, multi-day deadlines, and recurrences."
-      phase="Phase 2"
-      emptyMessage="Task management lands in Phase 2. Daily task lists are never mandatory."
-      plannedItems={[
-        "Tasks with priority, status, start date, and due date",
-        "Calculated overdue status (never stored permanently)",
-        "Optional subtasks under a parent task",
-        "Recurring tasks kept separate from habits",
-      ]}
-    />
+    <Suspense fallback={<TasksSkeleton />}>
+      <TasksContent />
+    </Suspense>
   );
 }
