@@ -1,26 +1,158 @@
 @import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #edf1f5;
+  --foreground: #10233f;
+  --card: #ffffff;
+  --card-foreground: #10233f;
+  --popover: #ffffff;
+  --popover-foreground: #10233f;
+  --primary: #2447c8;
+  --primary-foreground: #ffffff;
+  --secondary: #edf1f5;
+  --secondary-foreground: #10233f;
+  --muted: #edf1f5;
+  --muted-foreground: #56657a;
+  --accent: #edf1f5; /* hover surface, not cobalt */
+  --accent-foreground: #10233f;
+  --destructive: #b8321a;
+  --success: #137053;
+  --border: #d9e0e8;
+  --input: #56657a;
+  --ring: #2447c8;
+  --hero: #10233f;
+  --hero-foreground: #ffffff;
+  --hero-muted: #b9c8e2;
+  --hero-event: #dce5ff;
+  --hero-event-foreground: #10233f;
+  --now: #f2b72e;
+  --now-foreground: #10233f;
+  --chart-1: #2447c8;
+  --chart-2: #137053;
+  --chart-3: #a86f00;
+  --chart-4: #8593a8;
+  --floating-shadow: 0 12px 32px rgb(10 20 36 / 0.18);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0a1424;
+  --foreground: #eaf0f8;
+  --card: #111f36;
+  --card-foreground: #eaf0f8;
+  --popover: #111f36;
+  --popover-foreground: #eaf0f8;
+  --primary: #93aaff;
+  --primary-foreground: #0a1424;
+  --secondary: #0a1424;
+  --secondary-foreground: #eaf0f8;
+  --muted: #0a1424;
+  --muted-foreground: #9dadc4;
+  --accent: #0a1424;
+  --accent-foreground: #eaf0f8;
+  --destructive: #ff9a84;
+  --success: #66d0ac;
+  --border: #263752;
+  --input: #9dadc4;
+  --ring: #93aaff;
+  --hero: #172b4a;
+  --hero-foreground: #ffffff;
+  --hero-muted: #b9c8e2;
+  --hero-event: #dce5ff;
+  --hero-event-foreground: #10233f;
+  --now: #f2b72e;
+  --now-foreground: #10233f;
+  --chart-1: #93aaff;
+  --chart-2: #66d0ac;
+  --chart-3: #a86f00;
+  --chart-4: #8593a8;
 }
 
 @theme inline {
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-event: var(--hero-event);
+  --color-hero-event-foreground: var(--hero-event-foreground);
+  --color-now: var(--now);
+  --color-now-foreground: var(--now-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --shadow-floating: var(--floating-shadow);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  accent-color: var(--primary);
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus outlines per design.md section 7 */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.hero-surface :focus-visible {
+  outline: 2px solid var(--now);
+  outline-offset: 2px;
+}
+
+/* Native dialog scroll containment per modern web guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgb(10 20 36 / 0.5);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
