@@ -32,7 +32,7 @@ const QUICK_ADD_DESTINATIONS: Array<{
     description: "Mark a habit completed or skipped",
     href: "/habits",
     icon: "repeat",
-    phase: "Phase 3",
+    phase: "Open",
   },
   {
     label: "Add expense or income",
