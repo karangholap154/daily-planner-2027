@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth/login-form";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
@@ -12,7 +13,7 @@ export default function LoginPage() {
     <div className="flex min-h-dvh flex-col items-center justify-center bg-background p-4">
       <div className="w-full max-w-[420px]">
         <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 text-foreground">
+          <Link href="/" className="flex items-center gap-2.5 text-foreground hover:opacity-85">
             <span
               className="inline-block h-2.5 w-2.5 rounded-full bg-now"
               aria-hidden="true"
@@ -20,7 +21,7 @@ export default function LoginPage() {
             <span className="font-display text-[22px] font-bold tracking-[-0.02em]">
               Daymark
             </span>
-          </div>
+          </Link>
           <ThemeToggle />
         </div>
 

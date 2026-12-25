@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { NavIcon } from "./nav-icon";
 
 function isActiveRoute(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
+  if (href === "/dashboard") return pathname === "/dashboard";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -21,7 +21,7 @@ export function Sidebar() {
     >
       <div className="flex flex-col gap-5 overflow-y-auto">
         <Link
-          href="/"
+          href="/dashboard"
           className="flex items-center gap-2.5 rounded-[12px] px-2.5 py-1.5 text-foreground"
         >
           <span

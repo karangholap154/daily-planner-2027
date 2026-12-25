@@ -8,8 +8,8 @@ import { Button, FormField, Input } from "@/components/daymark";
 import { signInSchema } from "@/lib/validation/profile";
 
 function getSafeNextPath(raw: string | null): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
-    return "/";
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw === "/") {
+    return "/dashboard";
   }
   return raw;
 }

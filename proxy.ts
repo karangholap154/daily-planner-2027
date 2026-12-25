@@ -3,12 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/login"];
-
 function isPublicPath(pathname: string): boolean {
-  return PUBLIC_PATHS.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`),
-  );
+  if (pathname === "/") return true;
+  return pathname === "/login" || pathname.startsWith("/login/");
 }
 
 export async function proxy(request: NextRequest) {
@@ -51,11 +48,11 @@ export async function proxy(request: NextRequest) {
     return redirectResponse;
   }
 
-  if (user && isPublicPath(pathname)) {
-    const homeUrl = request.nextUrl.clone();
-    homeUrl.pathname = "/";
-    homeUrl.searchParams.delete("next");
-    const redirectResponse = NextResponse.redirect(homeUrl);
+  if (user && (pathname === "/login" || pathname.startsWith("/login/"))) {
+    const dashboardUrl = request.nextUrl.clone();
+    dashboardUrl.pathname = "/dashboard";
+    dashboardUrl.searchParams.delete("next");
+    const redirectResponse = NextResponse.redirect(dashboardUrl);
     supabaseResponse.cookies.getAll().forEach((cookie) => {
       redirectResponse.cookies.set(cookie);
     });

@@ -33,7 +33,7 @@ async function requireUser() {
 
 function revalidateAll() {
   revalidatePath("/calendar");
-  revalidatePath("/");
+  revalidatePath("/dashboard");
 }
 
 export async function createEventAction(

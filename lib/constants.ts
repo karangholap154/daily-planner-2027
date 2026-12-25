@@ -28,7 +28,7 @@ export interface NavItem {
 }
 
 export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
-  { label: "Dashboard", href: "/", icon: "layout-dashboard", mobileLabel: "Today" },
+  { label: "Dashboard", href: "/dashboard", icon: "layout-dashboard", mobileLabel: "Today" },
   { label: "Calendar", href: "/calendar", icon: "calendar-days" },
   { label: "Tasks", href: "/tasks", icon: "check-square" },
   { label: "Habits", href: "/habits", icon: "repeat" },
@@ -49,7 +49,7 @@ export const SETTINGS_NAV_ITEM: NavItem = {
 
 export const MOBILE_MORE_ITEMS: readonly NavItem[] = [
   ...PRIMARY_NAV_ITEMS.filter(
-    (item) => !["/", "/calendar", "/tasks"].includes(item.href),
+    (item) => !["/dashboard", "/calendar", "/tasks"].includes(item.href),
   ),
   SETTINGS_NAV_ITEM,
 ];

@@ -39,7 +39,7 @@ async function requireUser() {
 function revalidatePlanning() {
   revalidatePath("/tasks");
   revalidatePath("/calendar");
-  revalidatePath("/");
+  revalidatePath("/dashboard");
 }
 
 export async function createTaskAction(

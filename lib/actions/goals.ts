@@ -34,7 +34,7 @@ async function requireUser() {
 
 function revalidateGoals() {
   revalidatePath("/goals");
-  revalidatePath("/");
+  revalidatePath("/dashboard");
 }
 
 export async function createGoalAction(

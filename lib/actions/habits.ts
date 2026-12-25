@@ -34,7 +34,7 @@ async function requireUser() {
 function revalidateHabits() {
   revalidatePath("/habits");
   revalidatePath("/goals");
-  revalidatePath("/");
+  revalidatePath("/dashboard");
 }
 
 export async function createHabitAction(

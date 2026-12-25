@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { NavIcon } from "./nav-icon";
 
 function isActiveRoute(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
+  if (href === "/dashboard") return pathname === "/dashboard";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -40,11 +40,11 @@ export function TabBar({ onOpenQuickAdd }: { onOpenQuickAdd: () => void }) {
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-card px-1 pb-[env(safe-area-inset-bottom)] min-[900px]:hidden"
       >
         <Link
-          href="/"
-          aria-current={isActiveRoute(pathname, "/") ? "page" : undefined}
+          href="/dashboard"
+          aria-current={isActiveRoute(pathname, "/dashboard") ? "page" : undefined}
           className={cn(
             "flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold",
-            isActiveRoute(pathname, "/")
+            isActiveRoute(pathname, "/dashboard")
               ? "text-foreground"
               : "text-muted-foreground",
           )}
