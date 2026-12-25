@@ -102,7 +102,7 @@ export function DayLine({
           <span>{laterCount > 0 ? `Later (${laterCount})` : "23:00"}</span>
         </div>
 
-        <div className="relative rounded-[12px] bg-white/6 px-3 py-3">
+        <div className="relative rounded-[12px] bg-white/10 px-3 py-3">
           <div
             className="relative w-full"
             style={{ height: hasSecondLane ? 92 : 52 }}

@@ -24,19 +24,19 @@ The signature element is the **day line** (section 8.1). Keep other surfaces qui
 
 | Token | Name | Light | Dark | Use |
 |---|---|---|---|---|
-| `--bg` | Chart mist | `#edf1f5` | `#0a1424` | Page ground, tag fill, active nav |
-| `--card` | Surface | `#ffffff` | `#111f36` | Sheets, sidebar, tab bar, dialogs |
-| `--line` | Rule | `#d9e0e8` | `#263752` | Row dividers, progress tracks |
-| `--ink` | Deep navy | `#10233f` | `#eaf0f8` | Primary text |
-| `--mut` | Slate | `#56657a` | `#9dadc4` | Secondary text |
+| `--bg` | Chart mist / Pure black | `#edf1f5` | `#000000` | Page ground, tag fill, active nav |
+| `--card` | Surface / Charcoal | `#ffffff` | `#111111` | Sheets, sidebar, tab bar, dialogs |
+| `--line` | Rule | `#d9e0e8` | `#262626` | Row dividers, progress tracks |
+| `--ink` | Deep navy / Off-white | `#10233f` | `#f5f5f5` | Primary text |
+| `--mut` | Slate / Neutral grey | `#56657a` | `#a3a3a3` | Secondary text |
 | `--acc` | Cobalt | `#2447c8` | `#93aaff` | Actions, links, focus, main data series |
-| `--on-acc` | | `#ffffff` | `#0a1424` | Text on cobalt |
+| `--on-acc` | | `#ffffff` | `#000000` | Text on cobalt |
 | `--bad` | Signal red | `#b8321a` | `#ff9a84` | Overdue, errors, destructive |
 | `--ok` | Channel green | `#137053` | `#66d0ac` | Completion, positive change |
-| `--hero` | Header navy | `#10233f` | `#172b4a` | Page header band |
-| `--now` | Buoy yellow | `#f2b72e` | `#f2b72e` | "Now" marker, primary button on navy |
+| `--hero` | Fresh blue / Header black | `#1d4ed8` | `#161616` | Page header band |
+| `--now` | Buoy yellow | `#f2b72e` | `#f2b72e` | "Now" marker, primary button on header band |
 
-Fixed values on the header band: text `#ffffff`, secondary `#b9c8e2`, event block `#dce5ff` with `#10233f` text.
+Header band values: text `#ffffff`; secondary `#e2ecff` (light) / `#b8b8b8` (dark); event block `#eef4ff` with `#10233f` text (light) / `#e8e8e8` with `#0a0a0a` text (dark).
 
 ### 2.2 Chart colours
 
@@ -294,9 +294,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   --border: #d9e0e8;
   --input: #56657a;
   --ring: #2447c8;
-  --hero: #10233f;
-  --hero-muted: #b9c8e2;
+  --hero: #1d4ed8;
+  --hero-foreground: #ffffff;
+  --hero-muted: #e2ecff;
+  --hero-event: #eef4ff;
+  --hero-event-foreground: #10233f;
   --now: #f2b72e;
+  --now-foreground: #10233f;
   --chart-1: #2447c8;
   --chart-2: #137053;
   --chart-3: #a86f00;
@@ -304,28 +308,36 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 
 .dark {
-  --background: #0a1424;
-  --foreground: #eaf0f8;
-  --card: #111f36;
-  --card-foreground: #eaf0f8;
-  --popover: #111f36;
-  --popover-foreground: #eaf0f8;
+  --background: #000000;
+  --foreground: #f5f5f5;
+  --card: #111111;
+  --card-foreground: #f5f5f5;
+  --popover: #111111;
+  --popover-foreground: #f5f5f5;
   --primary: #93aaff;
-  --primary-foreground: #0a1424;
-  --secondary: #0a1424;
-  --secondary-foreground: #eaf0f8;
-  --muted: #0a1424;
-  --muted-foreground: #9dadc4;
-  --accent: #0a1424;
-  --accent-foreground: #eaf0f8;
+  --primary-foreground: #000000;
+  --secondary: #1c1c1c;
+  --secondary-foreground: #f5f5f5;
+  --muted: #1c1c1c;
+  --muted-foreground: #a3a3a3;
+  --accent: #1c1c1c;
+  --accent-foreground: #f5f5f5;
   --destructive: #ff9a84;
   --success: #66d0ac;
-  --border: #263752;
-  --input: #9dadc4;
+  --border: #262626;
+  --input: #8c8c8c;
   --ring: #93aaff;
-  --hero: #172b4a;
+  --hero: #161616;
+  --hero-foreground: #ffffff;
+  --hero-muted: #b8b8b8;
+  --hero-event: #e8e8e8;
+  --hero-event-foreground: #0a0a0a;
+  --now: #f2b72e;
+  --now-foreground: #0a0a0a;
   --chart-1: #93aaff;
   --chart-2: #66d0ac;
+  --chart-3: #a86f00;
+  --chart-4: #8c8c8c;
 }
 
 @theme inline {
@@ -351,8 +363,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
   --color-hero-muted: var(--hero-muted);
+  --color-hero-event: var(--hero-event);
+  --color-hero-event-foreground: var(--hero-event-foreground);
   --color-now: var(--now);
+  --color-now-foreground: var(--now-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
