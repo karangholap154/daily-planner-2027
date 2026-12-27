@@ -42,6 +42,12 @@ export type JobApplicationStatus =
   | "withdrawn";
 export type InterviewStatus = "scheduled" | "completed" | "cancelled";
 export type InterviewOutcome = "pending" | "passed" | "rejected" | "on_hold";
+export type TechProficiency =
+  | "beginner"
+  | "intermediate"
+  | "advanced"
+  | "expert";
+export type TechStatus = "active" | "paused" | "completed";
 
 export interface Database {
   public: {
@@ -1176,6 +1182,128 @@ export interface Database {
           },
         ];
       };
+      technologies: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          category: string;
+          proficiency: TechProficiency;
+          status: TechStatus;
+          notes: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          name: string;
+          category?: string;
+          proficiency?: TechProficiency;
+          status?: TechStatus;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          category?: string;
+          proficiency?: TechProficiency;
+          status?: TechStatus;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      learning_topics: {
+        Row: {
+          id: string;
+          user_id: string;
+          technology_id: string;
+          title: string;
+          is_completed: boolean;
+          completed_at: string | null;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          technology_id: string;
+          title: string;
+          is_completed?: boolean;
+          completed_at?: string | null;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          technology_id?: string;
+          title?: string;
+          is_completed?: boolean;
+          completed_at?: string | null;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "learning_topics_tech_owner_fkey";
+            columns: ["technology_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "technologies";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
+      learning_topic_logs: {
+        Row: {
+          id: string;
+          user_id: string;
+          topic_id: string;
+          technology_id: string;
+          status: "completed" | "reopened";
+          logged_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          topic_id: string;
+          technology_id: string;
+          status: "completed" | "reopened";
+          logged_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          topic_id?: string;
+          technology_id?: string;
+          status?: "completed" | "reopened";
+          logged_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "learning_topic_logs_topic_owner_fkey";
+            columns: ["topic_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "learning_topics";
+            referencedColumns: ["id", "user_id"];
+          },
+          {
+            foreignKeyName: "learning_topic_logs_tech_owner_fkey";
+            columns: ["technology_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "technologies";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -1245,4 +1373,15 @@ export type InterviewRow =
 
 export interface JobApplicationWithInterviews extends JobApplicationRow {
   interviews: InterviewRow[];
+}
+
+export type TechnologyRow =
+  Database["public"]["Tables"]["technologies"]["Row"];
+export type LearningTopicRow =
+  Database["public"]["Tables"]["learning_topics"]["Row"];
+export type LearningTopicLogRow =
+  Database["public"]["Tables"]["learning_topic_logs"]["Row"];
+
+export interface TechnologyWithTopics extends TechnologyRow {
+  topics: LearningTopicRow[];
 }

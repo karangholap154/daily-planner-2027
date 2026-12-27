@@ -26,6 +26,7 @@ async function GoalsContent() {
       goals={data.goals}
       tasks={data.tasks}
       habits={data.habits}
+      technologies={data.technologies}
       loadError={data.loadError}
     />
   );

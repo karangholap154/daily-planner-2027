@@ -59,11 +59,13 @@ export function GoalsWorkspace({
   goals,
   tasks,
   habits,
+  technologies,
   loadError,
 }: {
   goals: GoalWithRelations[];
   tasks: LinkableItem[];
   habits: LinkableItem[];
+  technologies: LinkableItem[];
   loadError: string | null;
 }) {
   const [filter, setFilter] = useState<FilterKey>("active");
@@ -79,6 +81,10 @@ export function GoalsWorkspace({
 
   const taskMap = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks]);
   const habitMap = useMemo(() => new Map(habits.map((h) => [h.id, h])), [habits]);
+  const techMap = useMemo(
+    () => new Map(technologies.map((t) => [t.id, t])),
+    [technologies],
+  );
 
   const counts = useMemo(() => {
     let active = 0;
@@ -204,7 +210,12 @@ export function GoalsWorkspace({
               const progress = calculateGoalProgress(goal);
               const isExpanded = expandedId === goal.id;
               const draftType = linkDraftType[goal.id] ?? "task";
-              const linkCandidates = draftType === "task" ? tasks : habits;
+              const linkCandidates =
+                draftType === "task"
+                  ? tasks
+                  : draftType === "habit"
+                    ? habits
+                    : technologies;
               const draftEntityId =
                 linkDraftEntity[goal.id] ?? linkCandidates[0]?.id ?? "";
 
@@ -444,11 +455,13 @@ export function GoalsWorkspace({
                                   ? taskMap.get(link.entity_id)
                                   : link.entity_type === "habit"
                                     ? habitMap.get(link.entity_id)
-                                    : undefined;
+                                    : techMap.get(link.entity_id);
                               const href =
                                 link.entity_type === "task"
                                   ? "/tasks"
-                                  : "/habits";
+                                  : link.entity_type === "habit"
+                                    ? "/habits"
+                                    : "/learning";
                               return (
                                 <span
                                   key={link.id}
@@ -503,6 +516,7 @@ export function GoalsWorkspace({
                           >
                             <option value="task">Task</option>
                             <option value="habit">Habit</option>
+                            <option value="learning_technology">Technology</option>
                           </Select>
 
                           <Select

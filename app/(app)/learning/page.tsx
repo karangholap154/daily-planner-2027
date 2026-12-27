@@ -1,21 +1,43 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/shell/module-placeholder";
+import { LearningWorkspace } from "@/components/learning/learning-workspace";
+import { getLearningData } from "@/lib/dal/learning";
 
-export const metadata: Metadata = { title: "Learning" };
+export const metadata: Metadata = {
+  title: "Learning",
+};
+
+function LearningSkeleton() {
+  return (
+    <div className="flex flex-col gap-[18px]" aria-busy="true">
+      <div className="h-[112px] rounded-[24px] bg-hero/85" />
+      <div className="grid grid-cols-1 gap-[18px] min-[640px]:grid-cols-3">
+        <div className="h-[120px] rounded-[20px] bg-card" />
+        <div className="h-[120px] rounded-[20px] bg-card" />
+        <div className="h-[120px] rounded-[20px] bg-card" />
+      </div>
+      <div className="h-[280px] rounded-[20px] bg-card" />
+    </div>
+  );
+}
+
+async function LearningContent() {
+  await io();
+  const data = await getLearningData();
+
+  return (
+    <LearningWorkspace
+      technologies={data.technologies}
+      loadError={data.loadError}
+    />
+  );
+}
 
 export default function LearningPage() {
   return (
-    <ModulePlaceholder
-      title="Learning"
-      subtitle="Technologies, proficiency levels, and learning topic completion without daily study targets."
-      phase="Phase 7"
-      emptyMessage="Learning and technology tracking lands in Phase 7."
-      plannedItems={[
-        "Technologies with Beginner to Expert proficiency",
-        "Topic checklists under each technology",
-        "Completion percentage rolled up automatically",
-        "No mandatory daily learning targets",
-      ]}
-    />
+    <Suspense fallback={<LearningSkeleton />}>
+      <LearningContent />
+    </Suspense>
   );
 }

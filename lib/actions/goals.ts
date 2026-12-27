@@ -255,10 +255,13 @@ export async function addGoalLinkAction(raw: {
       .maybeSingle();
     if (!data) return { ok: false, message: "Habit not found." };
   } else {
-    return {
-      ok: false,
-      message: "Learning technology links unlock in Phase 7.",
-    };
+    const { data } = await supabase
+      .from("technologies")
+      .select("id")
+      .eq("id", parsed.data.entity_id)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (!data) return { ok: false, message: "Technology not found." };
   }
 
   const { error } = await supabase.from("goal_links").insert({

@@ -88,7 +88,7 @@ const MODULES = [
         title: "Learning & skills",
         description:
           "Track technologies, proficiency levels, and completed topics with no forced daily study targets.",
-        status: "Planned",
+        status: "Live",
         icon: BookOpen,
       },
       {

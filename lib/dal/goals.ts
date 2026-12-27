@@ -17,6 +17,7 @@ export interface GoalsPageData {
   goals: GoalWithRelations[];
   tasks: LinkableItem[];
   habits: LinkableItem[];
+  technologies: LinkableItem[];
   loadError: string | null;
 }
 
@@ -24,7 +25,7 @@ export async function getGoalsWithRelations(): Promise<GoalsPageData> {
   const user = await getAuthenticatedUser();
   const supabase = await createClient();
 
-  const [goalsRes, tasksRes, habitsRes] = await Promise.all([
+  const [goalsRes, tasksRes, habitsRes, techsRes] = await Promise.all([
     supabase
       .from("goals")
       .select(
@@ -42,6 +43,11 @@ export async function getGoalsWithRelations(): Promise<GoalsPageData> {
       .select("id, name, category, is_archived")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("technologies")
+      .select("id, name, proficiency, status")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
   ]);
 
   if (goalsRes.error) {
@@ -49,6 +55,7 @@ export async function getGoalsWithRelations(): Promise<GoalsPageData> {
       goals: [],
       tasks: [],
       habits: [],
+      technologies: [],
       loadError:
         goalsRes.error.code === "PGRST205" || goalsRes.error.code === "42P01"
           ? "Phase 3 tables have not been created yet. Run supabase/migrations/20261225000003_phase3_habits_goals.sql in your Supabase SQL Editor."
@@ -67,9 +74,14 @@ export async function getGoalsWithRelations(): Promise<GoalsPageData> {
     label: h.name,
     subtitle: h.is_archived ? `${h.category} · archived` : h.category,
   }));
+  const technologies: LinkableItem[] = (techsRes.data ?? []).map((tech) => ({
+    id: tech.id,
+    label: tech.name,
+    subtitle: `${tech.proficiency} · ${tech.status}`,
+  }));
 
   if (goalsData.length === 0) {
-    return { goals: [], tasks, habits, loadError: null };
+    return { goals: [], tasks, habits, technologies, loadError: null };
   }
 
   const goalIds = goalsData.map((g) => g.id);
@@ -111,6 +123,7 @@ export async function getGoalsWithRelations(): Promise<GoalsPageData> {
     })),
     tasks,
     habits,
+    technologies,
     loadError: null,
   };
 }
