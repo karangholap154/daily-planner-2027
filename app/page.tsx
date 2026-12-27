@@ -102,7 +102,7 @@ const MODULES = [
         title: "Private journal & mood",
         description:
           "Date-based reflections with optional prompts and mood calendar. Journal text stays isolated inside this module.",
-        status: "Planned",
+        status: "Live",
         icon: NotebookPen,
       },
     ],

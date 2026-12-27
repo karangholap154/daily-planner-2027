@@ -53,7 +53,7 @@ const QUICK_ADD_DESTINATIONS: Array<{
     description: "Private reflection and mood",
     href: "/journal",
     icon: "notebook-pen",
-    phase: "Phase 9",
+    phase: "Open",
   },
 ];
 

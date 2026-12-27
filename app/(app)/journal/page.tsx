@@ -1,20 +1,50 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/shell/module-placeholder";
+import { JournalWorkspace } from "@/components/journal/journal-workspace";
+import {
+  getAuthenticatedContext,
+  resolveProfileDefaults,
+} from "@/lib/dal/auth";
+import { getPrivateJournalEntries } from "@/lib/dal/journal";
+import { getTodayIsoInTimezone } from "@/lib/planning/rules";
 
-export const metadata: Metadata = { title: "Journal" };
+export const metadata: Metadata = {
+  title: "Journal",
+};
+
+function JournalSkeleton() {
+  return (
+    <div className="flex flex-col gap-[18px]" aria-busy="true">
+      <div className="h-[112px] rounded-[24px] bg-hero/85" />
+      <div className="h-[340px] rounded-[20px] bg-card" />
+    </div>
+  );
+}
+
+async function JournalContent() {
+  await io();
+  const [{ email, profile }, journalData] = await Promise.all([
+    getAuthenticatedContext(),
+    getPrivateJournalEntries(),
+  ]);
+  const prefs = resolveProfileDefaults(profile, email);
+  const todayIso = getTodayIsoInTimezone(new Date(), prefs.timezone);
+
+  return (
+    <JournalWorkspace
+      entries={journalData.entries}
+      todayIso={todayIso}
+      weekStart={prefs.weekStart}
+      loadError={journalData.loadError}
+    />
+  );
+}
 
 export default function JournalPage() {
   return (
-    <ModulePlaceholder
-      title="Journal"
-      subtitle="Private date-based reflection and mood entries. Content never appears outside this module."
-      phase="Phase 9"
-      emptyMessage="The private journal and mood calendar land in Phase 9."
-      plannedItems={[
-        "Date-based entries with optional reflection prompts",
-        "Mood indicator calendar",
-        "Strict isolation from dashboard, reports, and default search",
-      ]}
-    />
+    <Suspense fallback={<JournalSkeleton />}>
+      <JournalContent />
+    </Suspense>
   );
 }
