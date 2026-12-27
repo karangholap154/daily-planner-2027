@@ -31,6 +31,17 @@ export type GoalProgressMode = "manual" | "milestones";
 export type GoalLinkEntityType = "task" | "habit" | "learning_technology";
 export type SavingsGoalStatus = "active" | "completed" | "paused";
 export type SavingsTargetType = "savings_goal" | "emergency_fund";
+export type JobApplicationStatus =
+  | "interested"
+  | "preparing"
+  | "applied"
+  | "assessment"
+  | "interview"
+  | "offer"
+  | "rejected"
+  | "withdrawn";
+export type InterviewStatus = "scheduled" | "completed" | "cancelled";
+export type InterviewOutcome = "pending" | "passed" | "rejected" | "on_hold";
 
 export interface Database {
   public: {
@@ -975,6 +986,196 @@ export interface Database {
         };
         Relationships: [];
       };
+      employment_records: {
+        Row: {
+          id: string;
+          user_id: string;
+          company: string;
+          job_title: string;
+          employment_type: string;
+          start_date: string;
+          end_date: string | null;
+          is_current: boolean;
+          location_mode: string;
+          notes: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          company: string;
+          job_title: string;
+          employment_type?: string;
+          start_date: string;
+          end_date?: string | null;
+          is_current?: boolean;
+          location_mode?: string;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          company?: string;
+          job_title?: string;
+          employment_type?: string;
+          start_date?: string;
+          end_date?: string | null;
+          is_current?: boolean;
+          location_mode?: string;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      appraisal_records: {
+        Row: {
+          id: string;
+          user_id: string;
+          employment_id: string;
+          effective_date: string;
+          previous_compensation: number | null;
+          new_compensation: number;
+          monthly_take_home: number | null;
+          notes: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          employment_id: string;
+          effective_date: string;
+          previous_compensation?: number | null;
+          new_compensation: number;
+          monthly_take_home?: number | null;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          employment_id?: string;
+          effective_date?: string;
+          previous_compensation?: number | null;
+          new_compensation?: number;
+          monthly_take_home?: number | null;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appraisal_records_employment_owner_fkey";
+            columns: ["employment_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "employment_records";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
+      job_applications: {
+        Row: {
+          id: string;
+          user_id: string;
+          company: string;
+          role_title: string;
+          job_url: string;
+          date_applied: string | null;
+          status: JobApplicationStatus;
+          expected_compensation: number | null;
+          location_mode: string;
+          next_follow_up_date: string | null;
+          notes: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          company: string;
+          role_title: string;
+          job_url?: string;
+          date_applied?: string | null;
+          status?: JobApplicationStatus;
+          expected_compensation?: number | null;
+          location_mode?: string;
+          next_follow_up_date?: string | null;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          company?: string;
+          role_title?: string;
+          job_url?: string;
+          date_applied?: string | null;
+          status?: JobApplicationStatus;
+          expected_compensation?: number | null;
+          location_mode?: string;
+          next_follow_up_date?: string | null;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      interview_records: {
+        Row: {
+          id: string;
+          user_id: string;
+          application_id: string;
+          round_name: string;
+          scheduled_at: string | null;
+          status: InterviewStatus;
+          outcome: InterviewOutcome;
+          topics_notes: string;
+          feedback: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          application_id: string;
+          round_name: string;
+          scheduled_at?: string | null;
+          status?: InterviewStatus;
+          outcome?: InterviewOutcome;
+          topics_notes?: string;
+          feedback?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          application_id?: string;
+          round_name?: string;
+          scheduled_at?: string | null;
+          status?: InterviewStatus;
+          outcome?: InterviewOutcome;
+          topics_notes?: string;
+          feedback?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "interview_records_application_owner_fkey";
+            columns: ["application_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "job_applications";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -1033,3 +1234,15 @@ export type FiAssumptionsRow =
   Database["public"]["Tables"]["fi_assumptions"]["Row"];
 export type FiProjectionSnapshotRow =
   Database["public"]["Tables"]["fi_projection_snapshots"]["Row"];
+export type EmploymentRow =
+  Database["public"]["Tables"]["employment_records"]["Row"];
+export type AppraisalRow =
+  Database["public"]["Tables"]["appraisal_records"]["Row"];
+export type JobApplicationRow =
+  Database["public"]["Tables"]["job_applications"]["Row"];
+export type InterviewRow =
+  Database["public"]["Tables"]["interview_records"]["Row"];
+
+export interface JobApplicationWithInterviews extends JobApplicationRow {
+  interviews: InterviewRow[];
+}
