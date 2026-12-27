@@ -121,7 +121,7 @@ const MODULES = [
         title: "Search, alerts & exports",
         description:
           "Global search (excluding journal body text by default), in-app notifications, and user-scoped CSV and JSON backups.",
-        status: "Planned",
+        status: "Live",
         icon: Download,
       },
     ],
@@ -392,9 +392,8 @@ export default function LandingPage() {
               What Daymark covers
             </h2>
             <p className="mt-1.5 max-w-[65ch] text-[14px] leading-[1.5] text-muted-foreground">
-              Built incrementally phase by phase. Planning modules are live
-              today; personal tracking and reporting modules follow on the same
-              multi-user foundation.
+              Every core Daymark module is live on one multi-user foundation
+              protected by Row Level Security.
             </p>
           </div>
 

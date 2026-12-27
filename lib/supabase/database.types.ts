@@ -50,6 +50,12 @@ export type TechProficiency =
 export type TechStatus = "active" | "paused" | "completed";
 export type HealthRecordType = "weight" | "steps" | "activity";
 export type JournalMood = "great" | "good" | "okay" | "low" | "rough";
+export type NotificationType =
+  | "overdue_task"
+  | "upcoming_deadline"
+  | "upcoming_event"
+  | "habit_reminder"
+  | "interview_followup";
 
 export interface Database {
   public: {
@@ -1459,6 +1465,81 @@ export interface Database {
         };
         Relationships: [];
       };
+      notifications: {
+        Row: {
+          id: string;
+          user_id: string;
+          notification_type: NotificationType;
+          title: string;
+          body: string;
+          link_href: string;
+          dedupe_key: string;
+          is_read: boolean;
+          read_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          notification_type: NotificationType;
+          title: string;
+          body?: string;
+          link_href?: string;
+          dedupe_key: string;
+          is_read?: boolean;
+          read_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          notification_type?: NotificationType;
+          title?: string;
+          body?: string;
+          link_href?: string;
+          dedupe_key?: string;
+          is_read?: boolean;
+          read_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      notification_preferences: {
+        Row: {
+          id: string;
+          user_id: string;
+          overdue_tasks_enabled: boolean;
+          upcoming_deadlines_enabled: boolean;
+          upcoming_events_enabled: boolean;
+          habit_reminders_enabled: boolean;
+          interview_followups_enabled: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          overdue_tasks_enabled?: boolean;
+          upcoming_deadlines_enabled?: boolean;
+          upcoming_events_enabled?: boolean;
+          habit_reminders_enabled?: boolean;
+          interview_followups_enabled?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          overdue_tasks_enabled?: boolean;
+          upcoming_deadlines_enabled?: boolean;
+          upcoming_events_enabled?: boolean;
+          habit_reminders_enabled?: boolean;
+          interview_followups_enabled?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -1549,3 +1630,7 @@ export type JournalEntryRow =
   Database["public"]["Tables"]["journal_entries"]["Row"];
 export type WeeklyReviewRow =
   Database["public"]["Tables"]["weekly_reviews"]["Row"];
+export type NotificationRow =
+  Database["public"]["Tables"]["notifications"]["Row"];
+export type NotificationPreferencesRow =
+  Database["public"]["Tables"]["notification_preferences"]["Row"];
