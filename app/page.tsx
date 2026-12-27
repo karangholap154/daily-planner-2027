@@ -81,7 +81,7 @@ const MODULES = [
         title: "Career & interviews",
         description:
           "Employment timeline, append-only salary and appraisal history, job applications, and interview round tracking.",
-        status: "Planned",
+        status: "Live",
         icon: Briefcase,
       },
       {

@@ -39,6 +39,7 @@ async function CareerContent() {
     <CareerWorkspace
       employments={careerData.employments}
       appraisals={careerData.appraisals}
+      applications={careerData.applications}
       todayIso={todayIso}
       currency={prefs.currency}
       loadError={careerData.loadError}

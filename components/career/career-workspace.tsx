@@ -39,22 +39,26 @@ import { formatShortIsoDate } from "@/lib/planning/rules";
 import type {
   AppraisalRow,
   EmploymentRow,
+  JobApplicationWithInterviews,
 } from "@/lib/supabase/database.types";
 import { cn, formatMoney } from "@/lib/utils";
+import { ApplicationsSection } from "./applications-section";
 import { AppraisalFormDialog } from "./appraisal-form-dialog";
 import { EmploymentFormDialog } from "./employment-form-dialog";
 
-type CareerTab = "overview" | "employment" | "appraisals";
+type CareerTab = "overview" | "employment" | "appraisals" | "applications";
 
 export function CareerWorkspace({
   employments,
   appraisals,
+  applications,
   todayIso,
   currency,
   loadError,
 }: {
   employments: EmploymentRow[];
   appraisals: AppraisalRow[];
+  applications: JobApplicationWithInterviews[];
   todayIso: string;
   currency: string;
   loadError: string | null;
@@ -88,10 +92,34 @@ export function CareerWorkspace({
     [appraisals, employments],
   );
 
+  const activeApplications = useMemo(
+    () =>
+      applications.filter(
+        (a) => a.status !== "rejected" && a.status !== "withdrawn",
+      ),
+    [applications],
+  );
+
+  const upcomingInterviews = useMemo(() => {
+    return applications
+      .flatMap((app) =>
+        app.interviews
+          .filter((i) => i.status === "scheduled")
+          .map((i) => ({ app, interview: i })),
+      )
+      .sort((a, b) =>
+        (a.interview.scheduled_at ?? "9999").localeCompare(
+          b.interview.scheduled_at ?? "9999",
+        ),
+      )
+      .slice(0, 5);
+  }, [applications]);
+
   const tabs: Array<{ key: CareerTab; label: string }> = [
     { key: "overview", label: "Overview" },
     { key: "employment", label: `Employment (${employments.length})` },
     { key: "appraisals", label: `Appraisals (${appraisals.length})` },
+    { key: "applications", label: `Applications (${activeApplications.length})` },
   ];
 
   return (
@@ -99,7 +127,7 @@ export function CareerWorkspace({
       <PageHeader
         compact
         title="Career"
-        subtitle="Employment history and append-only appraisal records · Applications & interviews arrive in Phase 6B"
+        subtitle="Employment history, append-only appraisals, job applications, and interview rounds"
         utilities={<HeaderUtilities showQuickAdd={false} />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -323,6 +351,87 @@ export function CareerWorkspace({
               </div>
             )}
           </Panel>
+
+          <div className="grid grid-cols-1 gap-[14px] min-[900px]:grid-cols-2 min-[900px]:gap-[18px]">
+            <Panel
+              title="Active applications"
+              meta={`${activeApplications.length} active`}
+              action={
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setTab("applications")}
+                >
+                  Open
+                </Button>
+              }
+            >
+              {activeApplications.length === 0 ? (
+                <EmptyState
+                  message="No active job applications tracked right now."
+                  action={
+                    <Button
+                      variant="secondary"
+                      onClick={() => setTab("applications")}
+                    >
+                      Track application
+                    </Button>
+                  }
+                />
+              ) : (
+                <div className="flex flex-col">
+                  {activeApplications.slice(0, 4).map((app, idx) => (
+                    <Row
+                      key={app.id}
+                      first={idx === 0}
+                      title={`${app.role_title} · ${app.company}`}
+                      note={
+                        app.next_follow_up_date
+                          ? `Follow-up ${formatShortIsoDate(app.next_follow_up_date)}`
+                          : app.date_applied
+                            ? `Applied ${formatShortIsoDate(app.date_applied)}`
+                            : undefined
+                      }
+                      trailing={<Tag>{app.status}</Tag>}
+                    />
+                  ))}
+                </div>
+              )}
+            </Panel>
+
+            <Panel
+              title="Upcoming interviews"
+              meta={`${upcomingInterviews.length} scheduled`}
+            >
+              {upcomingInterviews.length === 0 ? (
+                <p className="py-2 text-[14px] text-muted-foreground">
+                  No upcoming interview rounds scheduled.
+                </p>
+              ) : (
+                <div className="flex flex-col">
+                  {upcomingInterviews.map(({ app, interview }, idx) => (
+                    <Row
+                      key={interview.id}
+                      first={idx === 0}
+                      title={`${interview.round_name} · ${app.company}`}
+                      note={
+                        interview.scheduled_at
+                          ? new Date(interview.scheduled_at).toLocaleString("en-IN", {
+                              day: "numeric",
+                              month: "short",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              hour12: false,
+                            })
+                          : "Date TBD"
+                      }
+                      trailing={<Tag variant="ok">Scheduled</Tag>}
+                    />
+                  ))}
+                </div>
+              )}
+            </Panel>
+          </div>
         </>
       )}
 
@@ -478,6 +587,14 @@ export function CareerWorkspace({
             </div>
           )}
         </Panel>
+      )}
+
+      {tab === "applications" && (
+        <ApplicationsSection
+          applications={applications}
+          todayIso={todayIso}
+          currency={currency}
+        />
       )}
 
       <EmploymentFormDialog
