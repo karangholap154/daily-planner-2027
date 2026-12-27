@@ -6,6 +6,7 @@ import {
   getAuthenticatedContext,
   resolveProfileDefaults,
 } from "@/lib/dal/auth";
+import { getFiData } from "@/lib/dal/fi";
 import { getFinanceFullData } from "@/lib/dal/finance";
 import { getTodayIsoInTimezone } from "@/lib/planning/rules";
 
@@ -29,9 +30,10 @@ function FinanceSkeleton() {
 
 async function FinanceContent() {
   await io();
-  const [{ email, profile }, financeData] = await Promise.all([
+  const [{ email, profile }, financeData, fiData] = await Promise.all([
     getAuthenticatedContext(),
     getFinanceFullData(),
+    getFiData(),
   ]);
   const prefs = resolveProfileDefaults(profile, email);
   const todayIso = getTodayIsoInTimezone(new Date(), prefs.timezone);
@@ -46,6 +48,9 @@ async function FinanceContent() {
       savingsGoals={financeData.savingsGoals}
       contributions={financeData.contributions}
       snapshots={financeData.snapshots}
+      fiAssumptions={fiData.assumptions}
+      fiSnapshots={fiData.snapshots}
+      fiLoadError={fiData.fiLoadError}
       todayIso={todayIso}
       currency={prefs.currency}
       loadError={financeData.loadError}

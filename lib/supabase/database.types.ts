@@ -876,6 +876,105 @@ export interface Database {
         };
         Relationships: [];
       };
+      fi_assumptions: {
+        Row: {
+          id: string;
+          user_id: string;
+          current_age: number;
+          target_fi_age: number;
+          monthly_expenses: number;
+          annual_inflation_pct: number;
+          current_corpus: number;
+          monthly_contribution: number;
+          annual_return_pct: number;
+          withdrawal_rate_pct: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          current_age?: number;
+          target_fi_age?: number;
+          monthly_expenses?: number;
+          annual_inflation_pct?: number;
+          current_corpus?: number;
+          monthly_contribution?: number;
+          annual_return_pct?: number;
+          withdrawal_rate_pct?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          current_age?: number;
+          target_fi_age?: number;
+          monthly_expenses?: number;
+          annual_inflation_pct?: number;
+          current_corpus?: number;
+          monthly_contribution?: number;
+          annual_return_pct?: number;
+          withdrawal_rate_pct?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      fi_projection_snapshots: {
+        Row: {
+          id: string;
+          user_id: string;
+          label: string;
+          snapshot_date: string;
+          current_age: number;
+          target_fi_age: number;
+          monthly_expenses: number;
+          annual_inflation_pct: number;
+          current_corpus: number;
+          monthly_contribution: number;
+          annual_return_pct: number;
+          withdrawal_rate_pct: number;
+          estimated_fi_corpus: number;
+          estimated_fi_age: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          label: string;
+          snapshot_date?: string;
+          current_age: number;
+          target_fi_age: number;
+          monthly_expenses: number;
+          annual_inflation_pct: number;
+          current_corpus: number;
+          monthly_contribution: number;
+          annual_return_pct: number;
+          withdrawal_rate_pct: number;
+          estimated_fi_corpus: number;
+          estimated_fi_age?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          label?: string;
+          snapshot_date?: string;
+          current_age?: number;
+          target_fi_age?: number;
+          monthly_expenses?: number;
+          annual_inflation_pct?: number;
+          current_corpus?: number;
+          monthly_contribution?: number;
+          annual_return_pct?: number;
+          withdrawal_rate_pct?: number;
+          estimated_fi_corpus?: number;
+          estimated_fi_age?: number | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -930,3 +1029,7 @@ export type SavingsContributionRow =
   Database["public"]["Tables"]["savings_contributions"]["Row"];
 export type FinancialSnapshotRow =
   Database["public"]["Tables"]["financial_snapshots"]["Row"];
+export type FiAssumptionsRow =
+  Database["public"]["Tables"]["fi_assumptions"]["Row"];
+export type FiProjectionSnapshotRow =
+  Database["public"]["Tables"]["fi_projection_snapshots"]["Row"];

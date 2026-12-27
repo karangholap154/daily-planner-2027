@@ -74,7 +74,7 @@ const MODULES = [
         title: "Finance & FI calculator",
         description:
           "Manual-entry income, expenses, monthly budgets, emergency fund, savings goals without double-counting, and editable FI projections.",
-        status: "Planned",
+        status: "Live",
         icon: Wallet,
       },
       {

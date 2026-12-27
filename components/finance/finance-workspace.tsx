@@ -54,6 +54,8 @@ import type {
   EmergencyFundRow,
   ExpenseCategoryRow,
   ExpenseRow,
+  FiAssumptionsRow,
+  FiProjectionSnapshotRow,
   FinancialSnapshotRow,
   IncomeRow,
   SavingsContributionRow,
@@ -61,11 +63,18 @@ import type {
 } from "@/lib/supabase/database.types";
 import { cn, formatMoney } from "@/lib/utils";
 import { ExpenseFormDialog } from "./expense-form-dialog";
+import { FiSection } from "./fi-section";
 import { FinanceTrendChart } from "./finance-trend-chart";
 import { IncomeFormDialog } from "./income-form-dialog";
 import { SavingsSection } from "./savings-section";
 
-type FinanceTab = "overview" | "income" | "expenses" | "budgets" | "savings";
+type FinanceTab =
+  | "overview"
+  | "income"
+  | "expenses"
+  | "budgets"
+  | "savings"
+  | "fi";
 
 export function FinanceWorkspace({
   income,
@@ -76,6 +85,9 @@ export function FinanceWorkspace({
   savingsGoals,
   contributions,
   snapshots,
+  fiAssumptions,
+  fiSnapshots,
+  fiLoadError,
   todayIso,
   currency,
   loadError,
@@ -88,6 +100,9 @@ export function FinanceWorkspace({
   savingsGoals: SavingsGoalRow[];
   contributions: SavingsContributionRow[];
   snapshots: FinancialSnapshotRow[];
+  fiAssumptions: FiAssumptionsRow | null;
+  fiSnapshots: FiProjectionSnapshotRow[];
+  fiLoadError: string | null;
   todayIso: string;
   currency: string;
   loadError: string | null;
@@ -222,7 +237,15 @@ export function FinanceWorkspace({
     { key: "expenses", label: `Expenses (${monthExpenses.length})` },
     { key: "budgets", label: "Budgets" },
     { key: "savings", label: "Savings & snapshots" },
+    { key: "fi", label: "FI calculator" },
   ];
+
+  const recentAvgMonthlyExpense = useMemo(() => {
+    const activeMonths = trendSeries.filter((p) => p.expenses > 0);
+    if (activeMonths.length === 0) return null;
+    const total = activeMonths.reduce((acc, p) => acc + p.expenses, 0);
+    return total / activeMonths.length;
+  }, [trendSeries]);
 
   const expenseDelta = summary.expenseTotal - prevSummary.expenseTotal;
 
@@ -891,6 +914,19 @@ export function FinanceWorkspace({
           snapshots={snapshots}
           todayIso={todayIso}
           currency={currency}
+        />
+      )}
+
+      {/* FINANCIAL INDEPENDENCE */}
+      {tab === "fi" && (
+        <FiSection
+          savedAssumptions={fiAssumptions}
+          projectionSnapshots={fiSnapshots}
+          latestFinanceSnapshot={snapshots[0] ?? null}
+          recentAvgMonthlyExpense={recentAvgMonthlyExpense}
+          todayIso={todayIso}
+          currency={currency}
+          fiLoadError={fiLoadError}
         />
       )}
 
