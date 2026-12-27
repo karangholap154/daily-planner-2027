@@ -111,7 +111,7 @@ export function QuickAddDialog({
             Quick add
           </h1>
           <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-            Choose a destination. Record forms unlock as each phase ships.
+            Choose a destination to add or log a record.
           </p>
         </div>
         <button
@@ -153,6 +153,27 @@ export function QuickAddDialog({
             </span>
           </Link>
         ))}
+      </div>
+
+      <div className="mt-3 hidden flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-[12px] text-muted-foreground min-[900px]:flex">
+        <span className="inline-flex items-center gap-1.5">
+          <kbd className="rounded-[4px] bg-background px-1.5 py-0.5 font-sans text-[11px] font-semibold text-foreground">
+            Ctrl/⌘ K
+          </kbd>
+          <span>Search</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <kbd className="rounded-[4px] bg-background px-1.5 py-0.5 font-sans text-[11px] font-semibold text-foreground">
+            N
+          </kbd>
+          <span>Quick add</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <kbd className="rounded-[4px] bg-background px-1.5 py-0.5 font-sans text-[11px] font-semibold text-foreground">
+            Esc
+          </kbd>
+          <span>Close</span>
+        </span>
       </div>
     </dialog>
   );
