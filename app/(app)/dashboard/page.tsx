@@ -21,6 +21,7 @@ import { getPlanningBundle } from "@/lib/dal/calendar";
 import { getFinanceFullData } from "@/lib/dal/finance";
 import { getGoalsWithRelations } from "@/lib/dal/goals";
 import { getHabitsWithLogs } from "@/lib/dal/habits";
+import { computeWeeklyReviewSnapshot } from "@/lib/dal/weekly-review";
 import { calculateMonthlySummary, formatMonthLabel, getMonthKey } from "@/lib/finance/summary";
 import { calculateEmergencyFundProgress } from "@/lib/finance/savings";
 import { calculateGoalProgress } from "@/lib/goals/progress";
@@ -31,6 +32,7 @@ import {
   formatShortIsoDate,
   formatShortTime,
   getTodayIsoInTimezone,
+  getWeekRangeIso,
   isTaskOverdue,
   taskOverlapsDate,
 } from "@/lib/planning/rules";
@@ -78,6 +80,12 @@ async function DashboardContent() {
   const todayLabel = formatHeaderDate(now, prefs.timezone);
   const todayIso = getTodayIsoInTimezone(now, prefs.timezone);
   const nextWeekIso = addDaysIso(todayIso, 7);
+  const weekRange = getWeekRangeIso(todayIso, prefs.weekStart);
+  const weeklySnapshot = await computeWeeklyReviewSnapshot(
+    weekRange.start,
+    weekRange.end,
+    prefs.timezone,
+  );
   const currentMonthKey = getMonthKey(todayIso);
   const financeSummary = calculateMonthlySummary(
     currentMonthKey,
@@ -159,17 +167,38 @@ async function DashboardContent() {
           todayIso={todayIso}
         />
 
-        <Panel title="Weekly score" meta="No data yet">
+        <Panel
+          title="Weekly score"
+          meta={
+            weeklySnapshot.score.overallScore === null
+              ? "No data yet"
+              : `${formatShortIsoDate(weekRange.start)} – ${formatShortIsoDate(weekRange.end)}`
+          }
+          action={
+            <Link
+              href="/weekly-review"
+              className="text-[13px] font-semibold text-primary hover:underline"
+            >
+              Review
+            </Link>
+          }
+        >
           <ScoreRing
-            score={null}
-            breakdown={[
-              { label: "Tasks", weightLabel: "35%", valueLabel: "—" },
-              { label: "Habits", weightLabel: "30%", valueLabel: "—" },
-              { label: "Goals", weightLabel: "20%", valueLabel: "—" },
-              { label: "Learning", weightLabel: "10%", valueLabel: "—" },
-              { label: "Health", weightLabel: "5%", valueLabel: "—" },
-            ]}
-            note="The weekly score appears in Phase 10 once eligible activity is recorded."
+            score={weeklySnapshot.score.overallScore}
+            breakdown={weeklySnapshot.score.categories.map((c) => ({
+              label: c.label,
+              weightLabel: c.eligible
+                ? `${c.effectiveWeight}%`
+                : `${c.baseWeight}%`,
+              valueLabel: c.rawScore !== null ? String(c.rawScore) : "—",
+            }))}
+            note={
+              weeklySnapshot.score.overallScore === null
+                ? "Empty weeks are never scored as zero."
+                : weeklySnapshot.score.isPartialData
+                  ? `Based on ${weeklySnapshot.score.eligibleCategoriesCount} of 5 categories with data.`
+                  : "All 5 categories included this week."
+            }
           />
         </Panel>
       </div>

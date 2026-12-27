@@ -1420,6 +1420,45 @@ export interface Database {
         };
         Relationships: [];
       };
+      weekly_reviews: {
+        Row: {
+          id: string;
+          user_id: string;
+          week_start: string;
+          week_end: string;
+          overall_score: number | null;
+          snapshot: Json;
+          achievements: string;
+          improvements: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          week_start: string;
+          week_end: string;
+          overall_score?: number | null;
+          snapshot?: Json;
+          achievements?: string;
+          improvements?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          week_start?: string;
+          week_end?: string;
+          overall_score?: number | null;
+          snapshot?: Json;
+          achievements?: string;
+          improvements?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -1508,3 +1547,5 @@ export type BodyMeasurementRow =
   Database["public"]["Tables"]["body_measurements"]["Row"];
 export type JournalEntryRow =
   Database["public"]["Tables"]["journal_entries"]["Row"];
+export type WeeklyReviewRow =
+  Database["public"]["Tables"]["weekly_reviews"]["Row"];

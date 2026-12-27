@@ -114,7 +114,7 @@ const MODULES = [
         title: "Weekly review & score",
         description:
           "Snapshot weekly summaries across every module with an explainable, normalized productivity score—never a daily score.",
-        status: "Planned",
+        status: "Live",
         icon: ChartColumn,
       },
       {
