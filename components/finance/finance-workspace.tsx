@@ -38,6 +38,9 @@ import {
   upsertBudgetAction,
 } from "@/lib/actions/finance";
 import {
+  buildMonthlyTrendSeries,
+} from "@/lib/finance/savings";
+import {
   calculateCategoryBreakdown,
   calculateMonthlySummary,
   formatMonthLabel,
@@ -48,21 +51,31 @@ import {
 import { formatShortIsoDate } from "@/lib/planning/rules";
 import type {
   BudgetRow,
+  EmergencyFundRow,
   ExpenseCategoryRow,
   ExpenseRow,
+  FinancialSnapshotRow,
   IncomeRow,
+  SavingsContributionRow,
+  SavingsGoalRow,
 } from "@/lib/supabase/database.types";
 import { cn, formatMoney } from "@/lib/utils";
 import { ExpenseFormDialog } from "./expense-form-dialog";
+import { FinanceTrendChart } from "./finance-trend-chart";
 import { IncomeFormDialog } from "./income-form-dialog";
+import { SavingsSection } from "./savings-section";
 
-type FinanceTab = "overview" | "income" | "expenses" | "budgets";
+type FinanceTab = "overview" | "income" | "expenses" | "budgets" | "savings";
 
 export function FinanceWorkspace({
   income,
   categories,
   expenses,
   budgets,
+  emergencyFund,
+  savingsGoals,
+  contributions,
+  snapshots,
   todayIso,
   currency,
   loadError,
@@ -71,6 +84,10 @@ export function FinanceWorkspace({
   categories: ExpenseCategoryRow[];
   expenses: ExpenseRow[];
   budgets: BudgetRow[];
+  emergencyFund: EmergencyFundRow | null;
+  savingsGoals: SavingsGoalRow[];
+  contributions: SavingsContributionRow[];
+  snapshots: FinancialSnapshotRow[];
   todayIso: string;
   currency: string;
   loadError: string | null;
@@ -131,6 +148,10 @@ export function FinanceWorkspace({
   const categoryBreakdown = useMemo(
     () => calculateCategoryBreakdown(monthKey, categories, expenses, budgets),
     [monthKey, categories, expenses, budgets],
+  );
+  const trendSeries = useMemo(
+    () => buildMonthlyTrendSeries(monthKey, 6, income, expenses),
+    [monthKey, income, expenses],
   );
 
   const overallBudgetRow = useMemo(
@@ -200,6 +221,7 @@ export function FinanceWorkspace({
     { key: "income", label: `Income (${monthIncome.length})` },
     { key: "expenses", label: `Expenses (${monthExpenses.length})` },
     { key: "budgets", label: "Budgets" },
+    { key: "savings", label: "Savings & snapshots" },
   ];
 
   const expenseDelta = summary.expenseTotal - prevSummary.expenseTotal;
@@ -209,7 +231,7 @@ export function FinanceWorkspace({
       <PageHeader
         compact
         title="Finance"
-        subtitle={`${monthLabel} · Manual-entry tracking in ${currency} · Savings stay separate in Phase 4B`}
+        subtitle={`${monthLabel} · Manual-entry tracking in ${currency} · Savings never double-counted as expenses`}
         utilities={<HeaderUtilities showQuickAdd={false} />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -481,6 +503,10 @@ export function FinanceWorkspace({
               )}
             </Panel>
           </div>
+
+          <Panel title="Income vs expenses" meta="6-month trend">
+            <FinanceTrendChart data={trendSeries} currency={currency} />
+          </Panel>
         </>
       )}
 
@@ -854,6 +880,18 @@ export function FinanceWorkspace({
             )}
           </Panel>
         </div>
+      )}
+
+      {/* SAVINGS & SNAPSHOTS */}
+      {tab === "savings" && (
+        <SavingsSection
+          emergencyFund={emergencyFund}
+          savingsGoals={savingsGoals}
+          contributions={contributions}
+          snapshots={snapshots}
+          todayIso={todayIso}
+          currency={currency}
+        />
       )}
 
       <IncomeFormDialog

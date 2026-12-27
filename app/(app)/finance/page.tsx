@@ -6,7 +6,7 @@ import {
   getAuthenticatedContext,
   resolveProfileDefaults,
 } from "@/lib/dal/auth";
-import { getFinanceCoreData } from "@/lib/dal/finance";
+import { getFinanceFullData } from "@/lib/dal/finance";
 import { getTodayIsoInTimezone } from "@/lib/planning/rules";
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ async function FinanceContent() {
   await io();
   const [{ email, profile }, financeData] = await Promise.all([
     getAuthenticatedContext(),
-    getFinanceCoreData(),
+    getFinanceFullData(),
   ]);
   const prefs = resolveProfileDefaults(profile, email);
   const todayIso = getTodayIsoInTimezone(new Date(), prefs.timezone);
@@ -42,6 +42,10 @@ async function FinanceContent() {
       categories={financeData.categories}
       expenses={financeData.expenses}
       budgets={financeData.budgets}
+      emergencyFund={financeData.emergencyFund}
+      savingsGoals={financeData.savingsGoals}
+      contributions={financeData.contributions}
+      snapshots={financeData.snapshots}
       todayIso={todayIso}
       currency={prefs.currency}
       loadError={financeData.loadError}

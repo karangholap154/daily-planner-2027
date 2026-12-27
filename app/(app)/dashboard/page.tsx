@@ -16,13 +16,13 @@ import {
 } from "@/components/daymark";
 import { TodayTasksPanel } from "@/components/dashboard/today-tasks-panel";
 import { HeaderUtilities } from "@/components/shell/header-utilities";
-import {
-  getAuthenticatedContext,
-  resolveProfileDefaults,
-} from "@/lib/dal/auth";
+import { getAuthenticatedContext, resolveProfileDefaults } from "@/lib/dal/auth";
 import { getPlanningBundle } from "@/lib/dal/calendar";
+import { getFinanceFullData } from "@/lib/dal/finance";
 import { getGoalsWithRelations } from "@/lib/dal/goals";
 import { getHabitsWithLogs } from "@/lib/dal/habits";
+import { calculateMonthlySummary, formatMonthLabel, getMonthKey } from "@/lib/finance/summary";
+import { calculateEmergencyFundProgress } from "@/lib/finance/savings";
 import { calculateGoalProgress } from "@/lib/goals/progress";
 import { isHabitScheduledOnDate } from "@/lib/habits/stats";
 import { buildDayLineItems } from "@/lib/planning/calendar";
@@ -64,11 +64,13 @@ async function DashboardContent() {
     bundle,
     habitsData,
     goalsData,
+    financeData,
   ] = await Promise.all([
     getAuthenticatedContext(),
     getPlanningBundle(),
     getHabitsWithLogs(),
     getGoalsWithRelations(),
+    getFinanceFullData(),
   ]);
 
   const prefs = resolveProfileDefaults(profile, email);
@@ -76,6 +78,17 @@ async function DashboardContent() {
   const todayLabel = formatHeaderDate(now, prefs.timezone);
   const todayIso = getTodayIsoInTimezone(now, prefs.timezone);
   const nextWeekIso = addDaysIso(todayIso, 7);
+  const currentMonthKey = getMonthKey(todayIso);
+  const financeSummary = calculateMonthlySummary(
+    currentMonthKey,
+    financeData.income,
+    financeData.expenses,
+    financeData.budgets,
+  );
+  const efProgress = calculateEmergencyFundProgress(
+    financeData.emergencyFund,
+    financeData.contributions,
+  );
 
   const dayLineItems = buildDayLineItems(
     bundle.timeBlocks,
@@ -115,7 +128,8 @@ async function DashboardContent() {
     profileLoadError ??
     bundle.loadError ??
     habitsData.loadError ??
-    goalsData.loadError;
+    goalsData.loadError ??
+    financeData.loadError;
 
   return (
     <>
@@ -322,18 +336,46 @@ async function DashboardContent() {
           )}
         </Panel>
 
-        <Panel title="Finance" meta={`Currency: ${prefs.currency}`}>
+        <Panel
+          title="Finance"
+          meta={formatMonthLabel(currentMonthKey)}
+          action={
+            <Link
+              href="/finance"
+              className="text-[13px] font-semibold text-primary hover:underline"
+            >
+              Open
+            </Link>
+          }
+        >
           <Metric
-            value={formatMoney(0, prefs.currency)}
-            context="Monthly spending · Phase 4"
-            change="No expenses recorded this month."
+            value={formatMoney(financeSummary.expenseTotal, prefs.currency)}
+            context={`Spent · Income ${formatMoney(financeSummary.incomeTotal, prefs.currency)}`}
+            change={
+              financeSummary.overallBudget !== null
+                ? financeSummary.isOverBudget
+                  ? `Over budget by ${formatMoney(Math.abs(financeSummary.budgetRemaining ?? 0), prefs.currency)}`
+                  : `${formatMoney(financeSummary.budgetRemaining ?? 0, prefs.currency)} left in budget`
+                : `Net ${formatMoney(financeSummary.netDifference, prefs.currency)}`
+            }
+            tone={
+              financeSummary.overallBudget !== null
+                ? financeSummary.isOverBudget
+                  ? "bad"
+                  : "good"
+                : financeSummary.netDifference >= 0
+                  ? "good"
+                  : "bad"
+            }
           />
-          <Link
-            href="/finance"
-            className="text-[13.5px] font-semibold text-primary hover:underline"
-          >
-            Open finance
-          </Link>
+          {efProgress.targetAmount > 0 && (
+            <ProgressBar
+              label="Emergency fund"
+              valueLabel={`${efProgress.percentComplete}%`}
+              percent={efProgress.percentComplete}
+              color="success"
+            />
+          )}
         </Panel>
       </div>
     </>
