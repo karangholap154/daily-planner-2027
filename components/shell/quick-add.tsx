@@ -39,7 +39,7 @@ const QUICK_ADD_DESTINATIONS: Array<{
     description: "Record a personal finance entry",
     href: "/finance",
     icon: "wallet",
-    phase: "Phase 4",
+    phase: "Open",
   },
   {
     label: "Log weight or steps",

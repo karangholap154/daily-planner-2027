@@ -29,6 +29,8 @@ export type GoalStatus =
   | "abandoned";
 export type GoalProgressMode = "manual" | "milestones";
 export type GoalLinkEntityType = "task" | "habit" | "learning_technology";
+export type SavingsGoalStatus = "active" | "completed" | "paused";
+export type SavingsTargetType = "savings_goal" | "emergency_fund";
 
 export interface Database {
   public: {
@@ -580,6 +582,300 @@ export interface Database {
           },
         ];
       };
+      income_records: {
+        Row: {
+          id: string;
+          user_id: string;
+          amount: number;
+          received_date: string;
+          source: string;
+          notes: string;
+          is_recurring: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          amount: number;
+          received_date: string;
+          source: string;
+          notes?: string;
+          is_recurring?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          amount?: number;
+          received_date?: string;
+          source?: string;
+          notes?: string;
+          is_recurring?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      expense_categories: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          is_default: boolean;
+          is_archived: boolean;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          name: string;
+          is_default?: boolean;
+          is_archived?: boolean;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          is_default?: boolean;
+          is_archived?: boolean;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      expense_records: {
+        Row: {
+          id: string;
+          user_id: string;
+          amount: number;
+          expense_date: string;
+          category_id: string;
+          description: string;
+          notes: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          amount: number;
+          expense_date: string;
+          category_id: string;
+          description: string;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          amount?: number;
+          expense_date?: string;
+          category_id?: string;
+          description?: string;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expense_records_category_owner_fkey";
+            columns: ["category_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_categories";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
+      budgets: {
+        Row: {
+          id: string;
+          user_id: string;
+          month_start: string;
+          category_id: string | null;
+          amount: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          month_start: string;
+          category_id?: string | null;
+          amount: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          month_start?: string;
+          category_id?: string | null;
+          amount?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "budgets_category_owner_fkey";
+            columns: ["category_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_categories";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
+      emergency_fund: {
+        Row: {
+          id: string;
+          user_id: string;
+          target_amount: number;
+          opening_balance: number;
+          notes: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          target_amount?: number;
+          opening_balance?: number;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          target_amount?: number;
+          opening_balance?: number;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      savings_goals: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          target_amount: number;
+          opening_balance: number;
+          target_date: string | null;
+          notes: string;
+          status: SavingsGoalStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          name: string;
+          target_amount: number;
+          opening_balance?: number;
+          target_date?: string | null;
+          notes?: string;
+          status?: SavingsGoalStatus;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          target_amount?: number;
+          opening_balance?: number;
+          target_date?: string | null;
+          notes?: string;
+          status?: SavingsGoalStatus;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      savings_contributions: {
+        Row: {
+          id: string;
+          user_id: string;
+          target_type: SavingsTargetType;
+          savings_goal_id: string | null;
+          amount: number;
+          contribution_date: string;
+          notes: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          target_type: SavingsTargetType;
+          savings_goal_id?: string | null;
+          amount: number;
+          contribution_date: string;
+          notes?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          target_type?: SavingsTargetType;
+          savings_goal_id?: string | null;
+          amount?: number;
+          contribution_date?: string;
+          notes?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "savings_contributions_goal_owner_fkey";
+            columns: ["savings_goal_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "savings_goals";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
+      financial_snapshots: {
+        Row: {
+          id: string;
+          user_id: string;
+          snapshot_date: string;
+          cash_savings: number;
+          investments: number;
+          notes: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          snapshot_date: string;
+          cash_savings?: number;
+          investments?: number;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          snapshot_date?: string;
+          cash_savings?: number;
+          investments?: number;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -620,3 +916,17 @@ export interface GoalWithRelations extends GoalRow {
   milestones: GoalMilestoneRow[];
   links: GoalLinkRow[];
 }
+
+export type IncomeRow = Database["public"]["Tables"]["income_records"]["Row"];
+export type ExpenseCategoryRow =
+  Database["public"]["Tables"]["expense_categories"]["Row"];
+export type ExpenseRow = Database["public"]["Tables"]["expense_records"]["Row"];
+export type BudgetRow = Database["public"]["Tables"]["budgets"]["Row"];
+export type EmergencyFundRow =
+  Database["public"]["Tables"]["emergency_fund"]["Row"];
+export type SavingsGoalRow =
+  Database["public"]["Tables"]["savings_goals"]["Row"];
+export type SavingsContributionRow =
+  Database["public"]["Tables"]["savings_contributions"]["Row"];
+export type FinancialSnapshotRow =
+  Database["public"]["Tables"]["financial_snapshots"]["Row"];

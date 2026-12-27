@@ -1,21 +1,58 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/shell/module-placeholder";
+import { FinanceWorkspace } from "@/components/finance/finance-workspace";
+import {
+  getAuthenticatedContext,
+  resolveProfileDefaults,
+} from "@/lib/dal/auth";
+import { getFinanceCoreData } from "@/lib/dal/finance";
+import { getTodayIsoInTimezone } from "@/lib/planning/rules";
 
-export const metadata: Metadata = { title: "Finance" };
+export const metadata: Metadata = {
+  title: "Finance",
+};
+
+function FinanceSkeleton() {
+  return (
+    <div className="flex flex-col gap-[18px]" aria-busy="true">
+      <div className="h-[112px] rounded-[24px] bg-hero/85" />
+      <div className="grid grid-cols-1 gap-[18px] min-[640px]:grid-cols-3">
+        <div className="h-[136px] rounded-[20px] bg-card" />
+        <div className="h-[136px] rounded-[20px] bg-card" />
+        <div className="h-[136px] rounded-[20px] bg-card" />
+      </div>
+      <div className="h-[260px] rounded-[20px] bg-card" />
+    </div>
+  );
+}
+
+async function FinanceContent() {
+  await io();
+  const [{ email, profile }, financeData] = await Promise.all([
+    getAuthenticatedContext(),
+    getFinanceCoreData(),
+  ]);
+  const prefs = resolveProfileDefaults(profile, email);
+  const todayIso = getTodayIsoInTimezone(new Date(), prefs.timezone);
+
+  return (
+    <FinanceWorkspace
+      income={financeData.income}
+      categories={financeData.categories}
+      expenses={financeData.expenses}
+      budgets={financeData.budgets}
+      todayIso={todayIso}
+      currency={prefs.currency}
+      loadError={financeData.loadError}
+    />
+  );
+}
 
 export default function FinancePage() {
   return (
-    <ModulePlaceholder
-      title="Finance"
-      subtitle="Manual-entry income, expenses, monthly budgets, emergency fund, savings goals, and FI planning."
-      phase="Phase 4–5"
-      emptyMessage="Personal finance modules land in Phase 4, followed by the Financial Independence calculator in Phase 5."
-      plannedItems={[
-        "Income and expense tracking in INR (default)",
-        "Overall and category-level monthly budgets",
-        "Emergency fund and named savings goals without double-counting",
-        "Financial Independence calculator with editable assumptions (Phase 5)",
-      ]}
-    />
+    <Suspense fallback={<FinanceSkeleton />}>
+      <FinanceContent />
+    </Suspense>
   );
 }
