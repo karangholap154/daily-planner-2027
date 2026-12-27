@@ -48,6 +48,7 @@ export type TechProficiency =
   | "advanced"
   | "expert";
 export type TechStatus = "active" | "paused" | "completed";
+export type HealthRecordType = "weight" | "steps" | "activity";
 
 export interface Database {
   public: {
@@ -1304,6 +1305,81 @@ export interface Database {
           },
         ];
       };
+      health_records: {
+        Row: {
+          id: string;
+          user_id: string;
+          record_type: HealthRecordType;
+          record_date: string;
+          value: number | null;
+          unit: string;
+          activity_label: string;
+          notes: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          record_type: HealthRecordType;
+          record_date: string;
+          value?: number | null;
+          unit?: string;
+          activity_label?: string;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          record_type?: HealthRecordType;
+          record_date?: string;
+          value?: number | null;
+          unit?: string;
+          activity_label?: string;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      body_measurements: {
+        Row: {
+          id: string;
+          user_id: string;
+          measurement_type: string;
+          measured_date: string;
+          value: number;
+          unit: string;
+          notes: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          measurement_type: string;
+          measured_date: string;
+          value: number;
+          unit?: string;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          measurement_type?: string;
+          measured_date?: string;
+          value?: number;
+          unit?: string;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -1385,3 +1461,8 @@ export type LearningTopicLogRow =
 export interface TechnologyWithTopics extends TechnologyRow {
   topics: LearningTopicRow[];
 }
+
+export type HealthRecordRow =
+  Database["public"]["Tables"]["health_records"]["Row"];
+export type BodyMeasurementRow =
+  Database["public"]["Tables"]["body_measurements"]["Row"];

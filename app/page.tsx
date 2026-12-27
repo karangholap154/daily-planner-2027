@@ -95,7 +95,7 @@ const MODULES = [
         title: "Health measurements",
         description:
           "Weight history, daily steps, simple activity entries, and configurable body measurements with range charts.",
-        status: "Planned",
+        status: "Live",
         icon: Activity,
       },
       {

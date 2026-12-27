@@ -46,7 +46,7 @@ const QUICK_ADD_DESTINATIONS: Array<{
     description: "Update health measurements",
     href: "/health",
     icon: "activity",
-    phase: "Phase 8",
+    phase: "Open",
   },
   {
     label: "Add journal entry",
