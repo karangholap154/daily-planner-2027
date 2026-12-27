@@ -29,8 +29,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ groups: [] });
   }
 
-  // Strip wildcard characters so ilike patterns stay predictable
-  const safe = rawQuery.replaceAll("%", "").replaceAll("_", "");
+  // Strip wildcard and PostgREST filter-delimiter characters so ilike/.or() stay safe
+  const safe = rawQuery.replace(/[%_,()]/g, "").trim();
+  if (safe.length < 2) {
+    return NextResponse.json({ groups: [] });
+  }
   const pattern = `%${safe}%`;
 
   const [
