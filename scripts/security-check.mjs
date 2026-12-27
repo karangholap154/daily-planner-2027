@@ -53,7 +53,7 @@ function read(filePath) {
 console.log("\nDaymark Security & Privacy Audit\n");
 
 // 1. Environment & git hygiene
-console.log("[1/4] Environment & repository hygiene");
+console.log("[1/5] Environment & repository hygiene");
 const gitignorePath = path.join(ROOT, ".gitignore");
 if (fs.existsSync(gitignorePath) && /^\.env\*$/m.test(read(gitignorePath))) {
   pass(".gitignore excludes .env*");
@@ -80,7 +80,7 @@ try {
 }
 
 // 2. Supabase SQL migrations (RLS, grants, policies, SECURITY DEFINER)
-console.log("\n[2/4] Supabase SQL migrations");
+console.log("\n[2/5] Supabase SQL migrations");
 const migrationsDir = path.join(ROOT, "supabase", "migrations");
 const migrationFiles = walkFiles(migrationsDir, [".sql"]).sort();
 const combinedSql = migrationFiles.map((f) => read(f)).join("\n\n");
@@ -219,7 +219,7 @@ if (secDefNoSearchPath.length === 0) {
 }
 
 // 3. Application source code security checks
-console.log("\n[3/4] Application source security");
+console.log("\n[3/5] Application source security");
 const sourceDirs = ["app", "components", "lib"].map((d) => path.join(ROOT, d));
 const sourceFiles = [
   ...sourceDirs.flatMap((d) => walkFiles(d, [".ts", ".tsx", ".js", ".jsx", ".mjs"])),
@@ -293,11 +293,19 @@ if (unscopedRoutes.length === 0) {
   fail(`API routes missing explicit user.id filter: ${unscopedRoutes.join(", ")}`);
 }
 
-// Check for one-off hex colors outside app/globals.css and app/layout.tsx
+// Check for one-off hex colors outside app/globals.css and standalone metadata/error files
+// (ImageResponse, manifest.ts, viewport themeColor, and global-error.tsx cannot read CSS vars)
+const hexColorAllowlist = new Set([
+  "app/layout.tsx",
+  "app/apple-icon.tsx",
+  "app/opengraph-image.tsx",
+  "app/manifest.ts",
+  "app/global-error.tsx",
+]);
 const hexColorHits = [];
 for (const file of sourceFiles) {
   const r = rel(file);
-  if (r === "app/layout.tsx" || r.endsWith(".test.ts")) continue;
+  if (hexColorAllowlist.has(r) || r.endsWith(".test.ts")) continue;
   const content = read(file);
   const matches = content.match(/#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g);
   if (matches) {
@@ -305,13 +313,13 @@ for (const file of sourceFiles) {
   }
 }
 if (hexColorHits.length === 0) {
-  pass("No one-off hex color literals outside app/globals.css & app/layout.tsx");
+  pass("No one-off hex color literals outside design tokens & metadata image routes");
 } else {
   warn(`Hex color literals found (verify against design tokens): ${hexColorHits.join("; ")}`);
 }
 
 // 4. Private journal isolation checks (PRD §5.11 & design.md §1)
-console.log("\n[4/4] Private journal isolation");
+console.log("\n[4/5] Private journal isolation");
 const privateFnImports = [];
 for (const file of sourceFiles) {
   const r = rel(file);
@@ -365,6 +373,30 @@ if (unexpectedJournalTableRefs.length === 0) {
   pass("Direct journal_entries queries stay within journal DAL/actions and owner backup export");
 } else {
   fail(`Unexpected journal_entries queries in: ${unexpectedJournalTableRefs.join(", ")}`);
+}
+
+// 5. Next.js security headers & configuration
+console.log("\n[5/5] Next.js security headers & configuration");
+const nextConfigPath = path.join(ROOT, "next.config.ts");
+if (!fs.existsSync(nextConfigPath)) {
+  fail("next.config.ts not found");
+} else {
+  const cfg = read(nextConfigPath);
+  const requiredConfigChecks = [
+    ["poweredByHeader: false", /poweredByHeader\s*:\s*false/],
+    ["Content-Security-Policy header", /Content-Security-Policy/],
+    ["X-Content-Type-Options header", /X-Content-Type-Options/],
+    ["X-Frame-Options header", /X-Frame-Options/],
+    ["Referrer-Policy header", /Referrer-Policy/],
+    ["Permissions-Policy header", /Permissions-Policy/],
+  ];
+  for (const [label, re] of requiredConfigChecks) {
+    if (re.test(cfg)) {
+      pass(`next.config.ts configures ${label}`);
+    } else {
+      fail(`next.config.ts missing ${label}`);
+    }
+  }
 }
 
 // Summary

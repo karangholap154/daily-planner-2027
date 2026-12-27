@@ -15,13 +15,39 @@ const body = Instrument_Sans({
   variable: "--font-instrument",
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  applicationName: "Daymark",
   title: {
     default: "Daymark",
     template: "%s · Daymark",
   },
   description:
     "Private personal Life OS for planning days, tasks, habits, goals, finances, career, learning, health, and reflection.",
+  openGraph: {
+    type: "website",
+    siteName: "Daymark",
+    title: "Daymark — Personal Life OS",
+    description:
+      "Private personal Life OS for planning days, tasks, habits, goals, finances, career, learning, health, and reflection.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Daymark — Personal Life OS",
+    description:
+      "Private personal Life OS for planning days, tasks, habits, goals, finances, career, learning, health, and reflection.",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Daymark",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
