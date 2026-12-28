@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import type { Metadata } from "next";
 import { WeeklyReviewWorkspace } from "@/components/review/weekly-review-workspace";
 import {
@@ -39,7 +38,6 @@ async function ReviewContent({
 }: {
   searchParams: Promise<{ week?: string }>;
 }) {
-  await io();
   const params = await searchParams;
   const { email, profile } = await getAuthenticatedContext();
   const prefs = resolveProfileDefaults(profile, email);

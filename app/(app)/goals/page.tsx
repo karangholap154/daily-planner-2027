@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import type { Metadata } from "next";
 import { GoalsWorkspace } from "@/components/goals/goals-workspace";
 import { getGoalsWithRelations } from "@/lib/dal/goals";
@@ -18,7 +17,6 @@ function GoalsSkeleton() {
 }
 
 async function GoalsContent() {
-  await io();
   const data = await getGoalsWithRelations();
 
   return (

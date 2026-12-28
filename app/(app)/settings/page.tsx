@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import {
@@ -45,7 +44,6 @@ function SettingsSkeleton() {
 }
 
 async function SettingsContent() {
-  await io();
   const { userId, email, profile, profileLoadError } =
     await getAuthenticatedContext();
   const prefs = resolveProfileDefaults(profile, email);

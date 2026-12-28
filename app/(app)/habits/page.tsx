@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import type { Metadata } from "next";
 import { HabitsWorkspace } from "@/components/habits/habits-workspace";
 import {
@@ -23,7 +22,6 @@ function HabitsSkeleton() {
 }
 
 async function HabitsContent() {
-  await io();
   const [{ email, profile }, { habits, loadError }] = await Promise.all([
     getAuthenticatedContext(),
     getHabitsWithLogs(),

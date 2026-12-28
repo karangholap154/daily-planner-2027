@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import type { Metadata } from "next";
 import { CalendarWorkspace } from "@/components/calendar/calendar-workspace";
 import {
@@ -24,7 +23,6 @@ function CalendarSkeleton() {
 }
 
 async function CalendarContent() {
-  await io();
   const [{ email, profile }, bundle] = await Promise.all([
     getAuthenticatedContext(),
     getPlanningBundle(),

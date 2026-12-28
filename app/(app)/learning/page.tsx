@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import type { Metadata } from "next";
 import { LearningWorkspace } from "@/components/learning/learning-workspace";
 import { getLearningData } from "@/lib/dal/learning";
@@ -23,7 +22,6 @@ function LearningSkeleton() {
 }
 
 async function LearningContent() {
-  await io();
   const data = await getLearningData();
 
   return (

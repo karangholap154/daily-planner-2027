@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import type { Metadata } from "next";
 import { HealthWorkspace } from "@/components/health/health-workspace";
 import {
@@ -28,7 +27,6 @@ function HealthSkeleton() {
 }
 
 async function HealthContent() {
-  await io();
   const [{ email, profile }, healthData] = await Promise.all([
     getAuthenticatedContext(),
     getHealthData(),

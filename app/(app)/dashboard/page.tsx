@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -60,7 +59,6 @@ function DashboardSkeleton() {
 }
 
 async function DashboardContent() {
-  await io();
   const [
     { email, profile, profileLoadError },
     bundle,

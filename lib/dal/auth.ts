@@ -1,6 +1,5 @@
 import "server-only";
 import { cache } from "react";
-import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/supabase/database.types";
@@ -19,7 +18,6 @@ export interface AuthenticatedContext {
 }
 
 export const getAuthenticatedUser = cache(async () => {
-  await io();
   const supabase = await createClient();
   const {
     data: { user },

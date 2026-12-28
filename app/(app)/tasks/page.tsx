@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import type { Metadata } from "next";
 import { TasksWorkspace } from "@/components/tasks/tasks-workspace";
 import {
@@ -28,7 +27,6 @@ function TasksSkeleton() {
 }
 
 async function TasksContent() {
-  await io();
   const [{ email, profile }, { tasks, loadError }] = await Promise.all([
     getAuthenticatedContext(),
     getTasksWithRelations(),

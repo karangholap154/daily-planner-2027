@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import type { Metadata } from "next";
 import { JournalWorkspace } from "@/components/journal/journal-workspace";
 import {
@@ -23,7 +22,6 @@ function JournalSkeleton() {
 }
 
 async function JournalContent() {
-  await io();
   const [{ email, profile }, journalData] = await Promise.all([
     getAuthenticatedContext(),
     getPrivateJournalEntries(),

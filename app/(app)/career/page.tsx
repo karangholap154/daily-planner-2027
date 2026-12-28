@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import type { Metadata } from "next";
 import { CareerWorkspace } from "@/components/career/career-workspace";
 import {
@@ -27,7 +26,6 @@ function CareerSkeleton() {
 }
 
 async function CareerContent() {
-  await io();
   const [{ email, profile }, careerData] = await Promise.all([
     getAuthenticatedContext(),
     getCareerData(),

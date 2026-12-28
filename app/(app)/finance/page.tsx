@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import type { Metadata } from "next";
 import { FinanceWorkspace } from "@/components/finance/finance-workspace";
 import {
@@ -29,7 +28,6 @@ function FinanceSkeleton() {
 }
 
 async function FinanceContent() {
-  await io();
   const [{ email, profile }, financeData, fiData] = await Promise.all([
     getAuthenticatedContext(),
     getFinanceFullData(),
