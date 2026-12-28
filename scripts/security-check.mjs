@@ -399,6 +399,20 @@ if (!fs.existsSync(nextConfigPath)) {
   }
 }
 
+// Verify full JSON backup export covers every public table in migrations
+const exportRoutePath = path.join(ROOT, "app", "api", "export", "route.ts");
+if (fs.existsSync(exportRoutePath) && tables.length > 0) {
+  const exportSrc = read(exportRoutePath);
+  const missingFromExport = tables.filter(
+    (table) => !new RegExp(`\\.from\\(\\s*["']${table}["']\\s*\\)`).test(exportSrc),
+  );
+  if (missingFromExport.length === 0) {
+    pass(`JSON backup export (/api/export) covers all ${tables.length} public tables`);
+  } else {
+    fail(`Tables missing from /api/export JSON backup: ${missingFromExport.join(", ")}`);
+  }
+}
+
 // Summary
 console.log(
   `\nSummary: ${checksPassed} passed, ${warnings.length} warning(s), ${errors.length} failure(s).\n`,

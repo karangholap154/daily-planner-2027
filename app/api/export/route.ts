@@ -144,11 +144,13 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  // Full authenticated user-scoped JSON backup archive
+  // Full authenticated user-scoped JSON backup archive (all 35 tables)
   const [
     profile,
     tasks,
     subtasks,
+    taskRecurrence,
+    taskOccurrences,
     events,
     blocks,
     habits,
@@ -172,14 +174,19 @@ export async function GET(request: NextRequest) {
     interviews,
     technologies,
     topics,
+    topicLogs,
     healthRecords,
     measurements,
     journalEntries,
     weeklyReviews,
+    notifications,
+    notificationPreferences,
   ] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     supabase.from("tasks").select("*").eq("user_id", user.id),
     supabase.from("subtasks").select("*").eq("user_id", user.id),
+    supabase.from("task_recurrence").select("*").eq("user_id", user.id),
+    supabase.from("task_occurrences").select("*").eq("user_id", user.id),
     supabase.from("calendar_events").select("*").eq("user_id", user.id),
     supabase.from("time_blocks").select("*").eq("user_id", user.id),
     supabase.from("habits").select("*").eq("user_id", user.id),
@@ -203,19 +210,24 @@ export async function GET(request: NextRequest) {
     supabase.from("interview_records").select("*").eq("user_id", user.id),
     supabase.from("technologies").select("*").eq("user_id", user.id),
     supabase.from("learning_topics").select("*").eq("user_id", user.id),
+    supabase.from("learning_topic_logs").select("*").eq("user_id", user.id),
     supabase.from("health_records").select("*").eq("user_id", user.id),
     supabase.from("body_measurements").select("*").eq("user_id", user.id),
     supabase.from("journal_entries").select("*").eq("user_id", user.id),
     supabase.from("weekly_reviews").select("*").eq("user_id", user.id),
+    supabase.from("notifications").select("*").eq("user_id", user.id),
+    supabase.from("notification_preferences").select("*").eq("user_id", user.id),
   ]);
 
   const payload = {
-    schema_version: 1,
+    schema_version: 2,
     exported_at: new Date().toISOString(),
     data: {
       profile: profile.data,
       tasks: tasks.data ?? [],
       subtasks: subtasks.data ?? [],
+      task_recurrence: taskRecurrence.data ?? [],
+      task_occurrences: taskOccurrences.data ?? [],
       calendar_events: events.data ?? [],
       time_blocks: blocks.data ?? [],
       habits: habits.data ?? [],
@@ -239,10 +251,13 @@ export async function GET(request: NextRequest) {
       interview_records: interviews.data ?? [],
       technologies: technologies.data ?? [],
       learning_topics: topics.data ?? [],
+      learning_topic_logs: topicLogs.data ?? [],
       health_records: healthRecords.data ?? [],
       body_measurements: measurements.data ?? [],
       journal_entries: journalEntries.data ?? [],
       weekly_reviews: weeklyReviews.data ?? [],
+      notifications: notifications.data ?? [],
+      notification_preferences: notificationPreferences.data ?? [],
     },
   };
 
