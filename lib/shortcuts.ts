@@ -1,4 +1,4 @@
-export type GlobalShortcutAction = "search" | "quick-add" | null;
+export type GlobalShortcutAction = "search" | "quick-add" | "toggle-sidebar" | null;
 
 export interface ShortcutKeyLike {
   key: string;
@@ -42,6 +42,17 @@ export function resolveGlobalShortcut(
     !event.shiftKey
   ) {
     return "search";
+  }
+
+  // Cmd/Ctrl + B toggles the desktop sidebar (matches shadcn / Notion / VS Code).
+  if (
+    key === "b" &&
+    (event.metaKey || event.ctrlKey) &&
+    !event.altKey &&
+    !event.shiftKey &&
+    !options.hasOpenDialog
+  ) {
+    return "toggle-sidebar";
   }
 
   // Plain "N" opens Quick Add only outside inputs and when no modal dialog is open.

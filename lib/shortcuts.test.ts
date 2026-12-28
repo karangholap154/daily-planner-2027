@@ -71,6 +71,33 @@ describe("resolveGlobalShortcut", () => {
     ).toBe("quick-add");
   });
 
+  it("triggers toggle-sidebar on Cmd+B or Ctrl+B when no dialog is open", () => {
+    expect(
+      resolveGlobalShortcut(
+        { ...base, key: "b", ctrlKey: true },
+        { hasOpenDialog: false },
+      ),
+    ).toBe("toggle-sidebar");
+    expect(
+      resolveGlobalShortcut(
+        { ...base, key: "B", metaKey: true },
+        { hasOpenDialog: false },
+      ),
+    ).toBe("toggle-sidebar");
+    expect(
+      resolveGlobalShortcut(
+        { ...base, key: "b", ctrlKey: true },
+        { hasOpenDialog: true },
+      ),
+    ).toBeNull();
+    expect(
+      resolveGlobalShortcut(
+        { ...base, key: "b", ctrlKey: true, shiftKey: true },
+        { hasOpenDialog: false },
+      ),
+    ).toBeNull();
+  });
+
   it("ignores N inside editable targets, with modifiers, or when a dialog is open", () => {
     expect(
       resolveGlobalShortcut(

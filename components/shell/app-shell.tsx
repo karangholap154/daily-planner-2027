@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { resolveGlobalShortcut } from "@/lib/shortcuts";
-import { Sidebar } from "./sidebar";
+import { Sidebar, useSidebarCollapsed } from "./sidebar";
 import { TabBar } from "./tab-bar";
 import { QuickAddDialog } from "./quick-add";
 import { GlobalSearchDialog } from "./global-search-dialog";
@@ -11,6 +11,7 @@ import { ShellActionsProvider } from "./shell-actions";
 export function AppShell({ children }: { children: ReactNode }) {
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [sidebarCollapsed, toggleSidebar] = useSidebarCollapsed();
 
   const openSearch = useCallback(() => {
     setQuickAddOpen(false);
@@ -47,12 +48,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       } else if (action === "quick-add") {
         event.preventDefault();
         openQuickAdd();
+      } else if (action === "toggle-sidebar") {
+        event.preventDefault();
+        toggleSidebar();
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [openQuickAdd, openSearch]);
+  }, [openQuickAdd, openSearch, toggleSidebar]);
 
   const shellActions = useMemo(
     () => ({ openSearch, openQuickAdd }),
@@ -62,7 +66,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <ShellActionsProvider value={shellActions}>
       <div className="flex min-h-dvh bg-background text-foreground">
-        <Sidebar />
+        <Sidebar
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={toggleSidebar}
+        />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-[12px] p-[14px] pb-24 min-[900px]:gap-[18px] min-[900px]:p-[22px] min-[900px]:pb-[28px]">
